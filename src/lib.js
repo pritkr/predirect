@@ -51,7 +51,9 @@
     if (labels.some((label) => !label || label.length > 63 || !/^[a-z0-9-]+$/.test(label) || label.startsWith("-") || label.endsWith("-"))) {
       return { error: "Not a valid hostname" };
     }
-    const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+    // IPv6 literals are rejected by the hostname/label checks above, so the
+    // only custom loopback forms that can work are these two.
+    const loopback = host === "localhost" || host === "127.0.0.1";
     if (url.protocol === "http:" && !loopback) return { error: "HTTP is only allowed for localhost" };
     const originOnly = url.pathname === "/" && !url.search && !url.hash;
     let warning = originOnly ? "" : "Only the origin is used; the path is ignored";
@@ -259,6 +261,9 @@
       // SafeTwitch serves clips at /clip/<slug>; clips.twitch.tv/<slug> would
       // otherwise be passed through as the bare slug.
       ruleBook.push(substitutionRule(51, 2, "^https?://clips\\.twitch\\.tv/([^?#]+)(\\?[^#]*)?(?:#.*)?$", origin(used.twitch) + "/clip/\\1\\2", { excludedRequestDomains: [used.twitch.host] }));
+      // The embed form carries the slug in ?clip=, so the generic path rule
+      // would otherwise rewrite /embed?clip=... to the slug "embed".
+      ruleBook.push(substitutionRule(52, 3, "^https?://clips\\.twitch\\.tv/embed\\?(?:[^#]*&)?clip=([^&#]+)(?:[&#].*)?$", origin(used.twitch) + "/clip/\\1", { resourceTypes: ["main_frame", "sub_frame"], excludedRequestDomains: [used.twitch.host] }));
     }
 
     const ultimateGuitar = enabled.ultimateGuitar ? pick("ultimateGuitar") : null;
@@ -347,10 +352,10 @@
           action: { type: "redirect", redirect: { transform } },
         });
       };
-      soundcloakSearch(46, "^https?://(?:www\.|m\.)?soundcloud\.com/search/sounds(?:[/?#]|$)", "tracks");
-      soundcloakSearch(47, "^https?://(?:www\.|m\.)?soundcloud\.com/search/people(?:[/?#]|$)", "users");
-      soundcloakSearch(48, "^https?://(?:www\.|m\.)?soundcloud\.com/search/(?:albums|sets)(?:[/?#]|$)", "playlists");
-      soundcloakSearch(49, "^https?://(?:www\.|m\.)?soundcloud\.com/search(?:[?#]|$)", "tracks");
+      soundcloakSearch(46, "^https?://(?:www\\.|m\\.)?soundcloud\\.com/search/sounds(?:[/?#]|$)", "tracks");
+      soundcloakSearch(47, "^https?://(?:www\\.|m\\.)?soundcloud\\.com/search/people(?:[/?#]|$)", "users");
+      soundcloakSearch(48, "^https?://(?:www\\.|m\\.)?soundcloud\\.com/search/(?:albums|sets)(?:[/?#]|$)", "playlists");
+      soundcloakSearch(49, "^https?://(?:www\\.|m\\.)?soundcloud\\.com/search(?:[?#]|$)", "tracks");
     }
 
     const search = enabled.search ? pick("search") : null;

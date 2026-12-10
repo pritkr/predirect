@@ -205,13 +205,31 @@ describe("buildRules", () => {
     const twitch = built.used.twitch;
     const target = (twitch.scheme || "https") + "://" + twitch.host + (twitch.port ? ":" + twitch.port : "");
     expect(clip.action.redirect.regexSubstitution).toBe(target + "/clip/\\1\\2");
-    const embed = new RegExp(clip.condition.regexFilter).exec("https://clips.twitch.tv/embed?clip=AwesomeSlug");
-    expect(embed && embed[2]).toBe("?clip=AwesomeSlug");
+
+    // The embed form puts the slug in ?clip=; it must not be read as the slug
+    // "embed" by the generic path rule.
+    const embedRule = built.rules.find((r) => r.id === 52);
+    expect(embedRule).toBeDefined();
+    expect(embedRule.priority).toBeGreaterThan(clip.priority);
+    expect(embedRule.condition.resourceTypes).toEqual(["main_frame", "sub_frame"]);
+    expect(embedRule.action.redirect.regexSubstitution).toBe(target + "/clip/\\1");
+    const embed = new RegExp(embedRule.condition.regexFilter).exec("https://clips.twitch.tv/embed?clip=AwesomeSlug");
+    expect(embed && embed[1]).toBe("AwesomeSlug");
+    const embedWithParams = new RegExp(embedRule.condition.regexFilter).exec("https://clips.twitch.tv/embed?parent=example.com&clip=AwesomeSlug&autoplay=true");
+    expect(embedWithParams && embedWithParams[1]).toBe("AwesomeSlug");
   });
 
   test("SoundCloud searches use Soundcloak's typed search paths", () => {
     const byId = (id) => built.rules.find((r) => r.id === id);
+    // Host dots must stay escaped in the generated regex, or lookalike hosts
+    // such as www-soundcloud-com or soundcloudXcom match.
+    for (const id of [46, 47, 48, 49]) {
+      expect(byId(id).condition.regexFilter).toContain("soundcloud\\.com");
+      expect(new RegExp(byId(id).condition.regexFilter).test("https://www-soundcloud-com/search?q=test")).toBe(false);
+      expect(new RegExp(byId(id).condition.regexFilter).test("https://soundcloudXcom/search?q=test")).toBe(false);
+    }
     expect(new RegExp(byId(46).condition.regexFilter).test("https://soundcloud.com/search/sounds?q=test")).toBe(true);
+    expect(new RegExp(byId(46).condition.regexFilter).test("https://m.soundcloud.com/search/sounds?q=test")).toBe(true);
     expect(new RegExp(byId(47).condition.regexFilter).test("https://soundcloud.com/search/people?q=test")).toBe(true);
     expect(new RegExp(byId(48).condition.regexFilter).test("https://soundcloud.com/search/albums?q=test")).toBe(true);
     expect(new RegExp(byId(49).condition.regexFilter).test("https://soundcloud.com/search?q=test")).toBe(true);

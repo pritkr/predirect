@@ -41,6 +41,9 @@ function hostAllowed(host) {
   }
   const labels = value.split(".");
   if (labels.length < 2) return false;
+  // Hex/octal IPv4 labels (0x7f.0.0.1, 0177.0.0.1) and bare number labels can
+  // resolve to private space just like dotted decimals.
+  if (labels.every((label) => /^(?:0x[0-9a-f]+|[0-9]+)$/i.test(label))) return false;
   return labels.every((label) => label && label.length <= 63 && /^[a-z0-9-]+$/.test(label) && !label.startsWith("-") && !label.endsWith("-"));
 }
 const UA =
@@ -226,7 +229,7 @@ async function candidates() {
 }
 
 function curl(host, path) {
-  const args = ["-sS", "-L", "-m", "20", "--compressed", "--noproxy", "*", "-A", UA, "-H", "Accept: text/html,application/xhtml+xml", "-H", "Accept-Language: en-US,en;q=0.9"];
+  const args = ["-sS", "-L", "-m", "20", "--max-redirs", "5", "--proto-redir", "=https", "--compressed", "--noproxy", "*", "-A", UA, "-H", "Accept: text/html,application/xhtml+xml", "-H", "Accept-Language: en-US,en;q=0.9"];
   args.push("-w", "\n__META__%{http_code}|%{time_total}|%{url_effective}|%{size_download}|%header{cf-ray}");
   args.push("https://" + host + path);
   return Bun.spawn(["curl", ...args], {
@@ -258,11 +261,15 @@ async function probe(job) {
     const finalHost = (() => { try { return new URL(rec.final).hostname.replace(/^www\./, ""); } catch { return ""; } })();
     const brand = (BRAND[service] || svc.marker).test(body);
     const hay = body + " " + rec.title;
-    const badTitle = Boolean(rec.title) && (/^\\s*(?:error|404|not found|forbidden|unauthori[sz]ed)\\b/i.test(rec.title) || BAD.some((r) => r.test(rec.title)));
+    const badTitle = Boolean(rec.title) && (/^\s*(?:error|404|not found|forbidden|unauthori[sz]ed)\b/i.test(rec.title) || BAD.some((r) => r.test(rec.title)));
     if (!rec.status) { rec.kind = "dead"; rec.note = (err || "unreachable").trim().slice(0, 80); }
     else if (CHALLENGE.some((r) => r.test(hay))) { rec.kind = "challenge"; }
     else if (badTitle) { rec.kind = "dead"; rec.note = "error title"; }
     else if (DEAD.some((r) => r.test(hay)) || DUMMY.some((r) => r.test(hay)) || BAD.some((r) => r.test(hay))) { rec.kind = "dead"; rec.note = "error page"; }
+    // The redirect keeps the path, so a host that 404s the representative path
+    // is not a safe verified pick. Rate limits are transient, so keep them as
+    // fallbacks instead of deleting the host outright.
+    else if (rec.status === 429) { rec.kind = "challenge"; rec.note = "rate limited"; }
     else if (rec.status >= 400) { rec.kind = "dead"; rec.note = "HTTP " + rec.status; }
     else if (rec.bytes < 200) { rec.kind = "dead"; rec.note = "empty"; }
     else if (finalHost && finalHost !== host.replace(/^www\./, "")) {
@@ -288,6 +295,10 @@ function score(rec) {
 }
 
 const previous = previousData();
+if (WRITE && !previous && existsSync(join(ROOT, "src/instances.js"))) {
+  console.error("! src/instances.js exists but could not be parsed; refusing to overwrite it without a baseline.");
+  process.exit(1);
+}
 const found = await candidates();
 if (feedFailed) {
   console.error("! Refusing to touch the instance data: the LibRedirect feed could not be fetched.");
@@ -340,7 +351,15 @@ for (const [key, svc] of Object.entries(SERVICES)) {
     const current = byHost.get(host);
     if (!current || rec.score > current.score) byHost.set(host, rec);
   }
-  const picked = [...byHost.values()].sort((a, b) => b.score - a.score).slice(0, MAX_PER_SERVICE);
+  // Verified hosts must never be displaced by a challenge host in the cap, and
+  // ties need a stable order or --check flaps between runs.
+  const picked = [...byHost.values()]
+    .sort((a, b) => {
+      const av = a.kind === "verified" ? 1 : 0;
+      const bv = b.kind === "verified" ? 1 : 0;
+      return bv - av || b.score - a.score || String(a.host).localeCompare(String(b.host));
+    })
+    .slice(0, MAX_PER_SERVICE);
   const instances = picked.map((r) => ({
     host: r.host,
     score: r.score,
@@ -351,7 +370,9 @@ for (const [key, svc] of Object.entries(SERVICES)) {
   }));
   const verified = instances.filter((i) => i.status === "verified");
   const prevUsable = (prevServices[key] && prevServices[key].instances || []).filter((i) => i && (i.status === "verified" || i.status === "challenge"));
+  const prevVerifiedForService = prevUsable.filter((i) => i.status === "verified").length;
   if (prevUsable.length && !instances.length) dropped.push(svc.name + " lost every working instance");
+  else if (prevVerifiedForService > 0 && !verified.length) dropped.push(svc.name + " lost every verified instance");
   // Defaults are only allowed for services with at least one verified host.
   const defaultEnabled = Boolean(svc.defaultEnabled) && verified.length > 0;
   data.services[key] = { name: svc.name, frontend: svc.frontend, customKey: svc.customKey, origins: svc.origins, defaultEnabled, instances };

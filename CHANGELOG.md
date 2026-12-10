@@ -25,12 +25,16 @@
 - SoundCloud search paths now become Soundcloak's typed search instead of 404ing, and legacy
   `translate.google.com/translate` links land on the frontend root instead of a dead path.
 - Ultimate Guitar artist pages are left on Ultimate Guitar because Freetar has none, and
-  `clips.twitch.tv` links get SafeTwitch's `/clip/` prefix.
+  `clips.twitch.tv` links (including `embed?clip=` URLs) get SafeTwitch's `/clip/` prefix.
+- SoundCloud search rules match the exact host, so lookalike domains are not redirected.
 - Chrome/Edge require version 101 or newer, the oldest version that supports the rule conditions used.
 - An extension update or refreshed instance list now rebuilds the dynamic rules immediately instead
   of waiting for the next daily alarm; cached rules are no longer mistaken for current ones.
-- The instance checker refuses numeric, loopback-like and private redirect targets, and builds
-  validate the background dependencies and strip stray temporary files.
+- The instance checker refuses numeric, loopback-like and private redirect targets, including
+  hex/octal forms, and builds validate the background dependencies and strip stray temporary files.
+- Instance regeneration refuses to overwrite data when a service loses every verified instance or
+  the previous file cannot be parsed, keeps rate-limited hosts as fallbacks, and ranks verified hosts
+  ahead of challenges with a stable tie-break so `--check` does not flap.
 - The version gate only compares a tag on tag builds, so branch and pull-request runs pass it.
 - Popup and onboarding controls work with screen readers, keyboard-only use and forced-colors mode:
   a single status region replaces one alert per service, onboarding links show focus and open in a
