@@ -878,6 +878,7 @@ globalThis.PREDIRECT_DATA = {
       "frontend": "SearXNG",
       "customKey": "searchInstance",
       "origins": [
+        "*://google.com/*",
         "*://www.google.com/*"
       ],
       "defaultEnabled": false,

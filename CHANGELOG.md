@@ -29,6 +29,13 @@
 - Ultimate Guitar artist pages are left on Ultimate Guitar because Freetar has none, and
   `clips.twitch.tv` links (including `embed?clip=` URLs) get SafeTwitch's `/clip/` prefix.
 - SoundCloud search rules match the exact host, so lookalike domains are not redirected.
+- Redirect rules now cover only the hosts and paths each frontend serves: YouTube TV, consent and
+  Music subdomains, YouTube `/redirect` links, Twitter/X OAuth sign-in endpoints, the Twitch creator
+  dashboard, Genius and SoundCloud API hosts, and Fandom discussions stay on the original site.
+- A rule rejected during a partial apply stays pending and is retried on the next refresh, alarm or
+  startup instead of being cached until the day or settings change.
+- Google Search also matches the bare `google.com` host, so saved apex links are redirected before
+  the query reaches Google.
 - Chrome/Edge require version 101 or newer, the oldest version that supports the rule conditions used.
 - An extension update or refreshed instance list now rebuilds the dynamic rules immediately instead
   of waiting for the next daily alarm; cached rules are no longer mistaken for current ones.

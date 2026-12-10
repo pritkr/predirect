@@ -98,7 +98,9 @@ async function replaceRules(rules) {
         }
       }
       completed = true;
-      return { ok: applied.length === rules.length, applied: applied.length, failed };
+      // A partial apply is not final: leave it pending so the next alarm,
+      // startup or refresh retries the rejected rules instead of caching them.
+      return { ok: applied.length === rules.length, applied: applied.length, failed, pending: failed.length > 0 };
     } catch (fallbackError) {
       return { ok: false, applied: 0, pending: true, failed: [{ id: 0, error: String(fallbackError && fallbackError.message ? fallbackError.message : fallbackError) }] };
     } finally {

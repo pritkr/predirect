@@ -219,6 +219,67 @@ describe("buildRules", () => {
     expect(embedWithParams && embedWithParams[1]).toBe("AwesomeSlug");
   });
 
+  test("narrow host rules keep non-frontend subdomains on the source", () => {
+    const scope = L.buildRules({ ...settings, youtube: true, twitter: true }, custom, { seed: "test-seed" });
+    const find = (id) => scope.rules.find((rule) => rule.id === id);
+
+    const youtube = new RegExp(find(1).condition.regexFilter);
+    expect(youtube.test("https://www.youtube.com/watch?v=abc")).toBe(true);
+    expect(youtube.test("https://m.youtube.com/watch?v=abc")).toBe(true);
+    for (const url of [
+      "https://tv.youtube.com/",
+      "https://consent.youtube.com/m?continue=x",
+      "https://music.youtube.com/library",
+      "https://www.youtube.com.evil.example/watch",
+    ]) {
+      expect(youtube.test(url)).toBe(false);
+    }
+    const redirect = new RegExp(find(53).condition.regexFilter);
+    expect(redirect.test("https://www.youtube.com/redirect?q=https://example.com")).toBe(true);
+    expect(redirect.test("https://www.youtube.com/watch?v=abc")).toBe(false);
+
+    const twitter = new RegExp(find(4).condition.regexFilter);
+    expect(twitter.test("https://twitter.com/home")).toBe(true);
+    expect(twitter.test("https://mobile.x.com/home")).toBe(true);
+    expect(twitter.test("https://api.twitter.com/2/users/me")).toBe(false);
+    expect(twitter.test("https://platform.twitter.com/embed/x")).toBe(false);
+    expect(twitter.test("https://twitter.com.evil.example/")).toBe(false);
+    const oauth = new RegExp(find(54).condition.regexFilter);
+    expect(oauth.test("https://twitter.com/i/oauth2/authorize?client_id=x")).toBe(true);
+    expect(oauth.test("https://x.com/oauth/authorize?x=1")).toBe(true);
+    expect(oauth.test("https://twitter.com/home")).toBe(false);
+  });
+
+  test("API, dashboard and developer hosts are left alone", () => {
+    const exclusions = (id) => built.rules.find((rule) => rule.id === id).condition.excludedRequestDomains;
+    expect(exclusions(13)).toContain("api.genius.com");
+    expect(exclusions(22)).toContain("dashboard.twitch.tv");
+    expect(exclusions(32)).toContain("api.soundcloud.com");
+  });
+
+  test("Fandom only mirrors wiki pages and wiki roots", () => {
+    const withFandom = L.buildRules({ ...settings, fandom: true }, custom, { seed: "test-seed" });
+    const pageRule = withFandom.rules.find((r) => r.id === 11);
+    const rootRule = withFandom.rules.find((r) => r.id === 55);
+    const page = new RegExp(pageRule.condition.regexFilter).exec("https://harrypotter.fandom.com/wiki/Harry_Potter");
+    expect(page && page[2]).toBe("Harry_Potter");
+    expect(new RegExp(pageRule.condition.regexFilter).test("https://harrypotter.fandom.com/wiki/Harry_Potter?x=1")).toBe(true);
+    const root = new RegExp(rootRule.condition.regexFilter);
+    expect(root.test("https://harrypotter.fandom.com/")).toBe(true);
+    expect(root.test("https://harrypotter.fandom.com/wiki")).toBe(true);
+    expect(pageRule.action.redirect.regexSubstitution).toContain("/\\1/\\2");
+    expect(rootRule.action.redirect.regexSubstitution).toContain("/\\1/");
+    expect(new RegExp(pageRule.condition.regexFilter).test("https://harrypotter.fandom.com/f")).toBe(false);
+    expect(root.test("https://harrypotter.fandom.com/f")).toBe(false);
+  });
+
+  test("Google search matches the apex host and declares its permission", () => {
+    const withSearch = L.buildRules({ ...settings, search: true }, custom, { seed: "test-seed" });
+    const rule = withSearch.rules.find((r) => r.id === 37);
+    expect(rule.condition.urlFilter).toBe("||google.com/search");
+    expect(SERVICES.search.origins).toContain("*://google.com/*");
+  });
+
   test("SoundCloud searches use Soundcloak's typed search paths", () => {
     const byId = (id) => built.rules.find((r) => r.id === id);
     // Host dots must stay escaped in the generated regex, or lookalike hosts

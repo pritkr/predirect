@@ -74,7 +74,7 @@ const SERVICES = {
   reddit: { name: "Reddit", frontend: "Redlib", customKey: "redditInstance", origins: ["*://*.reddit.com/*"], path: "/r/popular", marker: /redlib|reddit/i, defaultEnabled: true },
   instructables: { name: "Instructables", frontend: "Structables", customKey: "instructablesInstance", origins: ["*://*.instructables.com/*"], path: "/", marker: /structables|instructable/i, defaultEnabled: false },
   knowyourmeme: { name: "Know Your Meme", frontend: "MeMe", customKey: "knowyourmemeInstance", origins: ["*://*.knowyourmeme.com/*"], path: "/", marker: /meme|knowyourmeme/i, defaultEnabled: false },
-  search: { name: "Search", frontend: "SearXNG", customKey: "searchInstance", origins: ["*://www.google.com/*"], path: "/search?q=test", marker: /searx/i, defaultEnabled: false },
+  search: { name: "Search", frontend: "SearXNG", customKey: "searchInstance", origins: ["*://google.com/*", "*://www.google.com/*"], path: "/search?q=test", marker: /searx/i, defaultEnabled: false },
   translate: { name: "Translate", frontend: "Mozhi / SimplyTranslate / Lingva", customKey: "translateInstance", origins: ["*://translate.google.com/*"], path: "/?sl=auto&tl=es&text=hello", marker: /mozhi|simplytranslate|lingva|translate/i, defaultEnabled: true },
   snopes: { name: "Snopes", frontend: "Suds", customKey: "snopesInstance", origins: ["*://*.snopes.com/*"], path: "/", marker: /suds|snopes/i, defaultEnabled: false },
   reuters: { name: "Reuters", frontend: "Neuters", customKey: "reutersInstance", origins: ["*://*.reuters.com/*"], path: "/", marker: /neuters|reuters/i, defaultEnabled: false },

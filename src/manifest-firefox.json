@@ -70,6 +70,7 @@
     "*://*.reuters.com/*",
     "*://*.stackoverflow.com/*",
     "*://*.stackexchange.com/*",
+    "*://google.com/*",
     "*://www.google.com/*",
     "*://translate.google.com/*",
     "*://youtu.be/*"

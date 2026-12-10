@@ -63,6 +63,11 @@ function makeChrome(options = {}) {
         const ids = new Set(state.rules.map((rule) => rule.id));
         for (const rule of addRules) {
           if (ids.has(rule.id)) throw new Error("duplicate rule id " + rule.id);
+          if (rule.condition && rule.condition.regexFilter) new RegExp(rule.condition.regexFilter);
+          const types = rule.condition && rule.condition.resourceTypes;
+          if (!Array.isArray(types) || types.length === 0) {
+            throw new Error("rule " + rule.id + " has no resource types");
+          }
           const type = rule.action && rule.action.type;
           const redirect = rule.action && rule.action.redirect;
           if (type === "allow" || type === "block") {
@@ -263,6 +268,25 @@ describe("background service worker", () => {
     expect(state.rules.length).toBeGreaterThan(15);
     expect(state.rules.some((rule) => rule.id === 22)).toBe(false);
     expect(state.local.lastApply.failed).toEqual([{ id: 22, error: "batch rejected" }]);
+    expect(state.local.lastApply.pending).toBe(true);
+  });
+
+  test("a transient rule rejection is retried on the next apply", async () => {
+    let reject = true;
+    const { chrome, state, events } = makeChrome({
+      rejectBatch: (rules) => reject && (rules.length > 1 || rules.some((rule) => rule.id === 22)),
+    });
+    loadBackground(chrome);
+    await settle();
+    expect(state.rules.some((rule) => rule.id === 22)).toBe(false);
+    expect(state.local.lastApply.pending).toBe(true);
+
+    reject = false;
+    await send(events, { type: "refreshRules" });
+    await settle();
+    expect(state.rules.some((rule) => rule.id === 22)).toBe(true);
+    expect(state.local.lastApply.ok).toBe(true);
+    expect(state.local.lastApply.pending).toBe(false);
   });
 
   test("updateOptions stores settings and rebuilds rules from them", async () => {
@@ -280,7 +304,7 @@ describe("background service worker", () => {
     const ids = state.rules.map((rule) => rule.id);
     expect(ids).toContain(1);
     expect(ids).not.toContain(22);
-    expect(ids.every((id) => id <= 45)).toBe(true);
+    expect(ids.every((id) => LIB.ALL_RULE_IDS.includes(id))).toBe(true);
   });
 
   test("serializes concurrent updates so the newest settings win", async () => {

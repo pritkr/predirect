@@ -197,16 +197,29 @@
     const youtube = enabled.youtube ? pick("youtube") : null;
     if (enabled.youtube && !youtube) warnings.push("YouTube is enabled but has no working instance");
     if (youtube) {
+      // Chrome's ||youtube.com/ also matches tv., consent. and music.
+      // subdomains, which Piped cannot serve. Limit the redirect to the site
+      // itself, and leave /redirect links (used by "copy link" outbound
+      // warnings) on YouTube.
       ruleBook.push({
         id: 1,
         priority: 1,
         condition: {
-          urlFilter: "||youtube.com/",
+          regexFilter: "^https?://(?:www\\.|m\\.)?youtube\\.com/",
           resourceTypes: ["main_frame"],
           excludedInitiatorDomains: [youtube.host],
-          excludedRequestDomains: ["accounts.youtube.com", "studio.youtube.com", youtube.host],
+          excludedRequestDomains: [youtube.host],
         },
         action: { type: "redirect", redirect: { transform: transformFor(youtube) } },
+      });
+      ruleBook.push({
+        id: 53,
+        priority: 4,
+        condition: {
+          regexFilter: "^https?://(?:www\\.|m\\.)?youtube\\.com/redirect(?:[/?#]|$)",
+          resourceTypes: ["main_frame"],
+        },
+        action: { type: "allow" },
       });
       ruleBook.push({
         id: 2,
@@ -227,8 +240,28 @@
     const twitter = enabled.twitter ? pick("twitter") : null;
     if (enabled.twitter && !twitter) warnings.push("Twitter is enabled but has no working instance");
     if (twitter) {
-      ruleBook.push(redirectRule(4, 1, "||twitter.com/", twitter));
-      ruleBook.push(redirectRule(5, 1, "||x.com/", twitter));
+      // Keep api./platform. hosts and OAuth endpoints on Twitter: Nitter does
+      // not implement them, so redirecting breaks third-party sign-in.
+      ruleBook.push({
+        id: 4,
+        priority: 1,
+        condition: {
+          regexFilter: "^https?://(?:www\\.|mobile\\.)?(?:twitter|x)\\.com/",
+          resourceTypes: ["main_frame"],
+          excludedInitiatorDomains: [twitter.host],
+          excludedRequestDomains: [twitter.host],
+        },
+        action: { type: "redirect", redirect: { transform: transformFor(twitter) } },
+      });
+      ruleBook.push({
+        id: 54,
+        priority: 4,
+        condition: {
+          regexFilter: "^https?://(?:www\\.|mobile\\.)?(?:twitter|x)\\.com/(?:i/oauth2|oauth)(?:[/?#]|$)",
+          resourceTypes: ["main_frame", "sub_frame"],
+        },
+        action: { type: "allow" },
+      });
       ruleBook.push(substitutionRule(6, 1, "^https?://t\\.co/([^?#]+)(?:[?#].*)?$", origin(twitter) + "/t.co/\\1", { excludedRequestDomains: [twitter.host] }));
       ruleBook.push(substitutionRule(7, 1, "^https?://(pbs|video)\\.twimg\\.com/([^?#]+)(?:[?#].*)?$", origin(twitter) + "/pic/\\1.twimg.com/\\2", { resourceTypes: ["main_frame", "image", "media"], excludedRequestDomains: [twitter.host] }));
     }
@@ -238,10 +271,10 @@
       ["tiktok", 9, "||tiktok.com/"],
       ["quora", 10, "||quora.com/"],
       ["imdb", 12, "||imdb.com/"],
-      ["genius", 13, "||genius.com/"],
+      ["genius", 13, "||genius.com/", ["api.genius.com", "docs.genius.com"]],
       ["goodreads", 15, "||goodreads.com/"],
       ["ud", 20, "||urbandictionary.com/"],
-      ["twitch", 22, "||twitch.tv/"],
+      ["twitch", 22, "||twitch.tv/", ["dashboard.twitch.tv", "dev.twitch.tv"]],
       ["instagram", 23, "||instagram.com/"],
       ["wolframAlpha", 24, "||wolframalpha.com/"],
       ["reddit", 34, "||reddit.com/"],
@@ -250,11 +283,14 @@
       ["snopes", 39, "||snopes.com/"],
       ["reuters", 40, "||reuters.com/"],
     ];
-    for (const [service, id, filter] of simple) {
+    for (const [service, id, filter, extraHosts] of simple) {
       if (!enabled[service]) continue;
       const instance = pick(service);
       if (!instance) { warnings.push(SERVICES[service].name + " is enabled but has no working instance"); continue; }
-      ruleBook.push(redirectRule(id, 1, filter, instance));
+      const extra = extraHosts
+        ? { excludedRequestDomains: [instance.host, ...extraHosts] }
+        : undefined;
+      ruleBook.push(redirectRule(id, 1, filter, instance, extra));
     }
 
     if (used.twitch) {
@@ -284,7 +320,11 @@
     const fandom = enabled.fandom ? pick("fandom") : null;
     if (enabled.fandom && !fandom) warnings.push("Fandom is enabled but has no working instance");
     if (fandom) {
-      ruleBook.push(substitutionRule(11, 2, "^https?://([^/.]+)\\.fandom\\.com/(.*)$", origin(fandom) + "/\\1/\\2", { excludedRequestDomains: ["www.fandom.com", fandom.host] }));
+      // BreezeWiki serves wiki pages and roots, not Fandom discussions
+      // (/f), maps, or other app paths. Two disjoint rules avoid relying on
+      // unmatched backreferences in regexSubstitution.
+      ruleBook.push(substitutionRule(11, 2, "^https?://([^/.]+)\\.fandom\\.com/wiki/([^?#]*)(?:[?#].*)?$", origin(fandom) + "/\\1/\\2", { excludedRequestDomains: ["www.fandom.com", fandom.host] }));
+      ruleBook.push(substitutionRule(55, 2, "^https?://([^/.]+)\\.fandom\\.com(?:/wiki)?/?(?:[?#].*)?$", origin(fandom) + "/\\1/", { excludedRequestDomains: ["www.fandom.com", fandom.host] }));
     }
 
     const ytmusic = enabled.ytmusic ? pick("ytmusic") : null;
@@ -332,7 +372,11 @@
     const soundcloud = enabled.soundcloud ? pick("soundcloud") : null;
     if (enabled.soundcloud && !soundcloud) warnings.push("SoundCloud is enabled but has no working instance");
     if (soundcloud) {
-      ruleBook.push(redirectRule(32, 2, "||soundcloud.com/", soundcloud));
+      // api. and developers. hosts have no Soundcloak route and are not part
+      // of the consumer site.
+      ruleBook.push(redirectRule(32, 2, "||soundcloud.com/", soundcloud, {
+        excludedRequestDomains: ["api.soundcloud.com", "developers.soundcloud.com", soundcloud.host],
+      }));
       // Soundcloak only serves /search with a type filter; SoundCloud's own
       // /search, /search/sounds, /search/people and /search/albums paths 404 or
       // 500 when passed through unchanged.
@@ -368,7 +412,7 @@
       ruleBook.push({
         id: 37,
         priority: 1,
-        condition: { urlFilter: "||www.google.com/search", resourceTypes: ["main_frame"], excludedInitiatorDomains: [search.host], excludedRequestDomains: [search.host] },
+        condition: { urlFilter: "||google.com/search", resourceTypes: ["main_frame"], excludedInitiatorDomains: [search.host], excludedRequestDomains: [search.host] },
         action: { type: "redirect", redirect: { transform } },
       });
     }
