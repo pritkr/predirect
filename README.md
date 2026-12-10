@@ -81,9 +81,10 @@ bun test             # rule engine, instance data and manifest checks
 bun run build        # dist/predirect-chrome-<version>.zip, dist/predirect-firefox-<version>.xpi
 ```
 
-Load `dist/chrome` as an unpacked extension, or open `dist/predirect-firefox-<version>.xpi` in
-Firefox. Chrome grants the optional host permissions from the onboarding page; Firefox asks at
-install time and the onboarding page just explains what is happening.
+Load `dist/chrome` as an unpacked extension, or load `dist/firefox` from `about:debugging` for
+development. Chrome grants the optional host permissions from the onboarding page; Firefox asks at
+install time and the onboarding page just explains what is happening. Release builds are unsigned,
+so for everyday Firefox use install the store build (and upload the built xpi to AMO for signing).
 
 ## Privacy
 
