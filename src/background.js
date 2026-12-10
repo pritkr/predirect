@@ -85,6 +85,7 @@ async function replaceRules(rules) {
     console.error("Predirect: rule batch rejected, retrying individually", error);
     await markPending(true);
     let completed = false;
+    let fullyApplied = false;
     try {
       await api.declarativeNetRequest.updateDynamicRules({ removeRuleIds });
       const applied = [];
@@ -98,13 +99,17 @@ async function replaceRules(rules) {
         }
       }
       completed = true;
+      fullyApplied = failed.length === 0;
       // A partial apply is not final: leave it pending so the next alarm,
       // startup or refresh retries the rejected rules instead of caching them.
       return { ok: applied.length === rules.length, applied: applied.length, failed, pending: failed.length > 0 };
     } catch (fallbackError) {
       return { ok: false, applied: 0, pending: true, failed: [{ id: 0, error: String(fallbackError && fallbackError.message ? fallbackError.message : fallbackError) }] };
     } finally {
-      if (completed) await markPending(false);
+      // Only a fully applied set clears the pending marker. Clearing it after
+      // a partial apply would let a crash before the status write cache the
+      // incomplete set as final.
+      if (completed && fullyApplied) await markPending(false);
     }
   }
 }
@@ -206,7 +211,9 @@ async function runApply(reason) {
     const built = L.buildRules(effective, settings.customInstances, { seed: installId, date: new Date() });
     const result = await replaceRules(built.rules);
     const required = L.requiredOrigins(L.SERVICE_KEYS.filter((key) => effective[key]));
-    const revoked = await pruneHostPermissions(required);
+    // A permission grant can arrive before the settings write that enabled the
+    // service; pruning here would revoke the permission that was just granted.
+    const revoked = reason === "permissions-added" ? [] : await pruneHostPermissions(required);
     const status = {
       at: new Date().toISOString(),
       reason: reason || "refresh",

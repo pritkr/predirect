@@ -5,9 +5,13 @@
   "description": "Manifest V3 extension that redirects popular sites to privacy-friendly frontends",
   "scripts": {
     "test": "bun test",
+    "lint": "web-ext lint --source-dir dist/firefox",
     "build": "bun scripts/build.mjs",
     "update-instances": "bun scripts/update-instances.mjs",
     "check-instances": "bun scripts/update-instances.mjs --check"
   },
-  "license": "GPL-3.0-or-later"
+  "license": "GPL-3.0-or-later",
+  "devDependencies": {
+    "web-ext": "10.9.0"
+  }
 }

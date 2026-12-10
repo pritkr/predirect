@@ -111,6 +111,11 @@ const LIBREDIRECT = {
   stackoverflow: ["anonymousOverflow"],
 };
 
+// Services with no entry in the pinned feed and no known hosts. They can only
+// be enabled with a custom instance, so the generator cannot discover them;
+// tests keep this list in sync with the service table.
+const DORMANT = new Set(["wolframAlpha", "knowyourmeme"]);
+
 const CHALLENGE = [/just a moment/i, /making sure you.{0,5}re not a bot/i, /checking (?:if|whether) (?:the site connection|you|wolf)/i, /not a bot/i, /attention required/i, /enable javascript and cookies/i, /ddos-guard/i, /verify you are human/i, /checking your browser/i, /gandalf/i];
 const DEAD = [/domain (is )?for sale/i, /porkbun\.com/i, /afternic/i, /sedo\.com/i, /currently unavailable/i, /decommissioned/i, /service (is )?(unavailable|suspended)/i, /welcome to nginx/i, /site not found/i, /account suspended/i, /410 gone/i, /parklogic/i, /parkingcrew/i, /sedoparking/i, /hugedomains/i, /dan\.com/i, /domain parking/i];
 const BAD = [/error parsing the url/i, /not built to browse/i, /^error\b/i, /page not found/i, /internal server error/i, /bad gateway/i, /502 bad gateway/i, /422 unprocessable/i];
@@ -421,6 +426,10 @@ function signature(source) {
   const out = {};
   for (const [key, svc] of Object.entries((source && source.services) || {})) {
     out[key] = {
+      name: svc.name,
+      frontend: svc.frontend,
+      customKey: svc.customKey,
+      origins: svc.origins || [],
       defaultEnabled: Boolean(svc.defaultEnabled),
       instances: (svc.instances || [])
         .filter((i) => i && (i.status === "verified" || i.status === "challenge"))
@@ -447,7 +456,7 @@ if (WRITE) {
     process.exit(1);
   }
   if (signature(previous) !== signature(data)) {
-    console.error("! src/instances.js would change (hosts, statuses or defaults differ).");
+    console.error("! src/instances.js would change (hosts, statuses, defaults, origins or service metadata differ).");
     process.exit(1);
   }
 }

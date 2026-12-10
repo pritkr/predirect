@@ -48,20 +48,30 @@ function persist() {
     saveTimer = null;
   }
   const payload = collect();
-  persistChain = persistChain
-    .then(async () => {
-      const response = await api.runtime.sendMessage({ type: "updateOptions", ...payload });
-      if (response && response.ok === false) throw new Error(response.error || "Could not save settings");
-    })
-    .catch((error) => console.warn("Predirect: could not update rules", error));
-  return persistChain;
+  const run = persistChain.then(async () => {
+    const response = await api.runtime.sendMessage({ type: "updateOptions", ...payload });
+    if (response && response.ok === false) throw new Error(response.error || "Could not save settings");
+  });
+  // Keep the chain usable after a failure, but tell the user instead of
+  // resolving as if the settings were saved.
+  persistChain = run.catch(() => {});
+  return run.then(
+    () => true,
+    (error) => {
+      const message = String(error && error.message ? error.message : error);
+      console.warn("Predirect: could not update rules", error);
+      showBanner("Could not save settings: " + message + " Close and reopen the popup to try again.");
+      return false;
+    }
+  );
 }
 
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    persist().then(() => {
+    persist().then((saved) => {
+      if (!saved) return;
       uncheckInvalid();
       refreshStatus();
     });
@@ -88,11 +98,17 @@ async function refreshStatus() {
   const node = el("applyStatus");
   if (!node) return;
   let status = null;
+  let readError = null;
   try {
     const response = await api.runtime.sendMessage({ type: "getStatus" });
-    status = response && response.ok ? response.status : null;
-  } catch {
-    status = null;
+    if (response && response.ok) status = response.status;
+    else readError = (response && response.error) || "Could not read redirect status.";
+  } catch (error) {
+    readError = String(error && error.message ? error.message : error);
+  }
+  if (readError) {
+    showBanner(readError + " Close and reopen the popup to refresh.");
+    return null;
   }
   const last = status && status.lastApply;
   if (last && last.instances && typeof last.instances === "object") {
@@ -314,7 +330,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         if (checkbox.checked) invalidCustoms.delete(key);
         decorate(key, svc);
-        await persist();
+        if (!(await persist())) return;
         uncheckInvalid();
         await refreshPermissionBanner();
         await refreshStatus();
@@ -329,7 +345,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         scheduleSave();
       });
       input.addEventListener("blur", () => {
-        persist().then(() => {
+        persist().then((saved) => {
+          if (!saved) return;
           uncheckInvalid();
           refreshStatus();
         });

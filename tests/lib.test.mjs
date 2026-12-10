@@ -10,6 +10,11 @@ const DATA = L.DATA;
 const SERVICES = L.SERVICES;
 
 describe("instance data", () => {
+  test("declares the expected schema version", () => {
+    expect(DATA.schemaVersion).toBe(2);
+    expect(DATA.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
   test("has the expected services", () => {
     expect(Object.keys(SERVICES).length).toBeGreaterThanOrEqual(25);
     for (const key of ["youtube", "reddit", "medium", "fandom", "ultimateGuitar", "twitch"]) {
@@ -411,6 +416,18 @@ describe("manifests and pages", () => {
     expect(new Set(result.rules.map((rule) => rule.id)).size).toBe(result.rules.length);
   });
 
+  test("every service is feed-mapped or explicitly dormant", () => {
+    const source = readFileSync(join(import.meta.dir, "../scripts/update-instances.mjs"), "utf8");
+    const map = /const LIBREDIRECT = \{([\s\S]*?)\n\};/.exec(source);
+    const mapped = new Set([...map[1].matchAll(/^\s{2}(\w+):/gm)].map((match) => match[1]));
+    const dormantSource = /const DORMANT = new Set\(\[([^\]]*)\]\)/.exec(source);
+    const dormant = new Set([...dormantSource[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]));
+    for (const key of Object.keys(SERVICES)) {
+      expect(mapped.has(key) || dormant.has(key)).toBe(true);
+    }
+    for (const key of dormant) expect(SERVICES[key] && SERVICES[key].instances.length).toBeFalsy();
+  });
+
   test("Firefox uses optional hosts and a data-collection-compatible minimum", () => {
     const firefox = JSON.parse(readFileSync(join(import.meta.dir, "../src/manifest-firefox.json"), "utf8"));
     expect(firefox.host_permissions).toBeUndefined();
@@ -470,13 +487,21 @@ describe("manifests and pages", () => {
     }
   });
 
-  test("pages load the shared library before their own script", () => {
+  test("pages load instances before lib before their own script", () => {
     const popup = readFileSync(join(import.meta.dir, "../src/popup/popup.html"), "utf8");
     const onboarding = readFileSync(join(import.meta.dir, "../src/onboarding.html"), "utf8");
+    expect(popup.indexOf('../instances.js')).toBeLessThan(popup.indexOf('../lib.js'));
     expect(popup.indexOf('../lib.js')).toBeLessThan(popup.indexOf('popup.js'));
+    expect(onboarding.indexOf('./instances.js')).toBeLessThan(onboarding.indexOf('./lib.js'));
     expect(onboarding.indexOf('./lib.js')).toBeLessThan(onboarding.indexOf('./onboarding.js'));
-    expect(popup).toContain('../instances.js');
-    expect(onboarding).toContain('./instances.js');
+
+    const firefox = JSON.parse(readFileSync(join(import.meta.dir, "../src/manifest-firefox.json"), "utf8"));
+    expect(firefox.background.scripts).toEqual(["instances.js", "lib.js", "background.js"]);
+
+    const worker = readFileSync(join(import.meta.dir, "../src/background.js"), "utf8");
+    const call = /importScripts\(([^)]*)\)/.exec(worker);
+    const imports = call ? [...call[1].matchAll(/["']([^"']+)["']/g)].map((m) => m[1]) : [];
+    expect(imports).toEqual(["instances.js", "lib.js"]);
   });
 
   test("scripts parse", () => {

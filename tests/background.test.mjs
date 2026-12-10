@@ -49,7 +49,12 @@ function makeChrome(options = {}) {
           const list = Array.isArray(keys) ? keys : [keys];
           return Object.fromEntries(list.filter((k) => k in state.local).map((k) => [k, state.local[k]]));
         },
-        set: async (values) => { Object.assign(state.local, values); },
+        set: async (values) => {
+          if (options.failStatusSet && values.lastApply && (values.lastApply.fingerprint || values.lastApply.error)) {
+            throw new Error("status write failed");
+          }
+          Object.assign(state.local, values);
+        },
       },
       onChanged: events.storage,
     },
@@ -63,7 +68,19 @@ function makeChrome(options = {}) {
         const ids = new Set(state.rules.map((rule) => rule.id));
         for (const rule of addRules) {
           if (ids.has(rule.id)) throw new Error("duplicate rule id " + rule.id);
-          if (rule.condition && rule.condition.regexFilter) new RegExp(rule.condition.regexFilter);
+          if (rule.condition && rule.condition.regexFilter) {
+            const pattern = rule.condition.regexFilter;
+            new RegExp(pattern);
+            const substitution = rule.action && rule.action.redirect && rule.action.redirect.regexSubstitution;
+            if (substitution) {
+              const groups = captureCount(pattern);
+              for (const match of substitution.matchAll(/\\(\d)/g)) {
+                if (Number(match[1]) > groups) {
+                  throw new Error("rule " + rule.id + " references missing capture group \\" + match[1]);
+                }
+              }
+            }
+          }
           const types = rule.condition && rule.condition.resourceTypes;
           if (!Array.isArray(types) || types.length === 0) {
             throw new Error("rule " + rule.id + " has no resource types");
@@ -144,6 +161,17 @@ async function settle(ms = 40) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function captureCount(pattern) {
+  let count = 0;
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === "\\") { i++; continue; }
+    if (ch === "(" && pattern[i + 1] !== "?") count++;
+    if (ch === "(" && pattern[i + 1] === "?" && pattern[i + 2] === "<" && pattern[i + 3] !== "=" && pattern[i + 3] !== "!") count++;
+  }
+  return count;
+}
+
 function allServices(value) {
   return Object.fromEntries(Object.keys(LIB.SERVICES).map((key) => [key, value]));
 }
@@ -194,6 +222,24 @@ describe("background service worker", () => {
     );
     await settle();
 
+    expect(state.rules.some((rule) => rule.id === 4)).toBe(true);
+  });
+
+  test("a permission grant is not revoked before the enabling settings land", async () => {
+    const { chrome, state, events } = makeChrome();
+    loadBackground(chrome);
+    await settle();
+    expect(state.rules.some((rule) => rule.id === 4)).toBe(false);
+
+    // The grant can arrive before storage.sync carries the new toggle.
+    await chrome.permissions.request({ origins: LIB.SERVICES.twitter.origins });
+    await events.added.listeners[0]();
+    await settle();
+    expect((await chrome.permissions.getAll()).origins).toContain("*://*.twitter.com/*");
+
+    state.sync.redirectServices = { ...(state.sync.redirectServices || {}), twitter: true };
+    await events.storage.listeners[0]({ redirectServices: { newValue: state.sync.redirectServices } }, "sync");
+    await settle();
     expect(state.rules.some((rule) => rule.id === 4)).toBe(true);
   });
 
@@ -287,6 +333,18 @@ describe("background service worker", () => {
     expect(state.rules.some((rule) => rule.id === 22)).toBe(true);
     expect(state.local.lastApply.ok).toBe(true);
     expect(state.local.lastApply.pending).toBe(false);
+  });
+
+  test("a partial apply keeps pending set if the status write fails", async () => {
+    const { chrome, state } = makeChrome({
+      rejectBatch: (rules) => rules.length > 1 || rules.some((rule) => rule.id === 22),
+      failStatusSet: true,
+    });
+    loadBackground(chrome);
+    await settle();
+
+    expect(state.rules.some((rule) => rule.id === 22)).toBe(false);
+    expect(state.local.lastApply.pending).toBe(true);
   });
 
   test("updateOptions stores settings and rebuilds rules from them", async () => {

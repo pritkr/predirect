@@ -188,7 +188,7 @@
         warnings.push(SERVICES[service].name + ": custom instance is invalid (" + invalid + ")");
         return null;
       }
-      const instance = opts.resolve ? opts.resolve(service) : pickInstance(service, customInstances, opts.seed, opts.date);
+      const instance = pickInstance(service, customInstances, opts.seed, opts.date);
       if (!instance) return null;
       used[service] = instance;
       return instance;
@@ -463,7 +463,6 @@
     SERVICES,
     SERVICE_KEYS,
     DEFAULT_SERVICES,
-    DEFAULT_CUSTOM_INSTANCES,
     ALL_RULE_IDS,
     INVALID_CUSTOM,
     dayKey,

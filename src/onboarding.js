@@ -48,19 +48,17 @@ async function permissionGranted() {
   }
 }
 
-async function currentRuleCount() {
+async function currentStatus() {
   try {
     const response = await api.runtime.sendMessage({ type: "getStatus" });
-    if (response && response.ok && response.status && response.status.lastApply) {
-      return response.status.lastApply.rules || 0;
-    }
+    if (response && response.ok && response.status) return response.status.lastApply || null;
   } catch (error) {
     console.warn("Predirect: could not read redirect state", error);
   }
   return null;
 }
 
-function setGranted(granted, rules) {
+function setGranted(granted, status) {
   const button = document.getElementById("request");
   const hint = document.getElementById("hint");
   if (granted) {
@@ -70,10 +68,12 @@ function setGranted(granted, rules) {
     button.style.color = "var(--green-text-color)";
     if (!cachedOrigins.length) {
       hint.textContent = "No redirects are enabled. Open the toolbar popup to choose services.";
-    } else if (rules === null || rules === undefined) {
+    } else if (!status) {
       hint.textContent = "Access granted.";
-    } else if (rules > 0) {
+    } else if (status.ok !== false && !status.pending && status.rules > 0) {
       hint.textContent = "Redirects are live. You can close this tab.";
+    } else if (status.rules > 0) {
+      hint.textContent = "Access granted, but some redirects could not be applied. Open the toolbar popup to check.";
     } else {
       hint.textContent = "Access granted, but no redirects are active yet. Open the toolbar popup to check your choices.";
     }
@@ -106,7 +106,7 @@ async function requestPermissions() {
     return;
   }
   await api.runtime.sendMessage({ type: "refreshRules" }).catch(() => {});
-  setGranted(true, await currentRuleCount());
+  setGranted(true, await currentStatus());
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -127,5 +127,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     : "You can change this later from the toolbar popup.";
   document.getElementById("request").addEventListener("click", requestPermissions);
   const granted = await permissionGranted();
-  setGranted(granted, granted ? await currentRuleCount() : null);
+  setGranted(granted, granted ? await currentStatus() : null);
 });

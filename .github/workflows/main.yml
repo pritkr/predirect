@@ -23,7 +23,7 @@ jobs:
       - run: bun test
       - run: bun run build
       - name: Lint the Firefox package
-        run: bunx --bun web-ext@10.9.0 lint --source-dir dist/firefox
+        run: bun run lint
       - name: Verify reproducible archives
         run: |
           sha256sum dist/predirect-* > /tmp/build-one

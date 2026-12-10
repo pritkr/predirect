@@ -50,10 +50,11 @@ enable are requested as optional permissions.
 | [Reuters](https://reuters.com) | [Neuters](https://github.com/HookedBehemoth/neuters) | off |
 | [Stack Overflow / Stack Exchange](https://stackexchange.com) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow) | off |
 
-`Default` means the shipped data has at least one verified instance. Services that only have
-instances behind a bot check start **off** and use those hosts only as a fallback when you turn the
-service on. Anything can be pointed at a custom instance from the popup; a custom origin always wins
-over the automatic list.
+`Default` means the service starts **on** only when the shipped data has at least one verified
+instance and the service is not opt-in (Search and Stack Overflow are opt-in). Services that only
+have instances behind a bot check start **off** and use those hosts only as a fallback when you turn
+the service on. Anything can be pointed at a custom instance from the popup; a custom origin always
+wins over the automatic list.
 
 ## Instances
 
@@ -65,6 +66,8 @@ for each service instead of switching on every alarm.
 - [INSTANCES.md](INSTANCES.md) - the last health report, with working counts per service.
 - Services with no working instance are kept **off** by default instead of redirecting to a dead host.
 - A custom instance with HTTP basic-auth credentials is rejected, because declarative redirects cannot carry credentials.
+- WolframAlpha and Know Your Meme have no hosts in the pinned feed, so they stay off unless you add a
+  custom instance.
 
 Refresh the lists before a release:
 
@@ -75,15 +78,17 @@ bun test && bun run build
 
 The generator refuses to overwrite good data when the pinned feed, network or probes fail. If a
 host genuinely died and you accept the drop, rerun with `bun scripts/update-instances.mjs
---allow-drop`. `bun run check-instances` probes, writes nothing, and exits nonzero when the
-committed list would change.
+--allow-drop`. `bun run check-instances` probes, writes nothing, and exits nonzero when hosts,
+statuses, defaults, origins or service metadata would change. Probe timings and scores are refreshed
+on every run and do not fail the check by themselves.
 
 ## Development
 
-Requires [Bun](https://bun.sh) and `zip`.
+Requires [Bun](https://bun.sh), `zip`, and `curl` (the instance checker probes with curl;
+tests and builds need only Bun and zip).
 
 ```sh
-bun install          # no runtime dependencies
+bun install          # dev tooling only; no runtime dependencies
 bun test             # rule engine, background lifecycle, instance data and manifest checks
 bun run build        # dist/predirect-chrome-<version>.zip, dist/predirect-firefox-<version>-unsigned.xpi
 ```

@@ -18,7 +18,11 @@
   permission changes. Rejected rules are isolated instead of taking down every redirect.
 - An invalid custom instance fails closed rather than leaking traffic to an unrelated public host.
 - The popup surfaces rejected rules and instance warnings instead of failing silently, reports partial
-  failures accurately, and refreshes after custom edits and permission grants.
+  failures accurately, and refreshes after custom edits and permission grants. A failed save or status
+  read now shows a banner instead of pretending the settings were stored, and onboarding claims
+  redirects are live only when the complete rule set applied.
+- A host permission granted just before the settings write is no longer revoked by the permission
+  event, and a partial rule set stays pending even if the status write fails.
 - A rejected custom instance stays explained in the popup; the user is told whether re-enabling will
   use automatic rotation, instead of a silent fallback to a public host. An invalid custom also
   unchecks its service, and the grant-access message only claims redirects are active after the rule
@@ -47,6 +51,10 @@
   the previous file cannot be parsed, keeps rate-limited hosts as fallbacks, and ranks verified hosts
   ahead of challenges with a stable tie-break so `--check` does not flap.
 - The version gate only compares a tag on tag builds, so branch and pull-request runs pass it.
+- `check-instances` compares origins and service metadata as well as hosts, statuses and defaults;
+  probe timings and scores are intentionally ignored so the check does not flap.
+- The Firefox linter is a locked dev dependency, so `bun install --frozen-lockfile` now actually
+  pins the toolchain used by CI.
 - Firefox 140 (desktop) and 142 (Android) are now the minimum supported versions; older builds stop
   receiving updates.
 - Popup and onboarding controls work with screen readers, keyboard-only use and forced-colors mode:
