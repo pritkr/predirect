@@ -1,193 +1,178 @@
-document.addEventListener("DOMContentLoaded", function () {
-  const checkboxes = document.querySelectorAll("input[type='checkbox']");
-  const inputs = document.querySelectorAll("input[type='text']");
-  const instances = {
-    youtube: document.getElementById("youtubeInstance"),
-    twitter: document.getElementById("twitterInstance"),
-    medium: document.getElementById("mediumInstance"),
-    tiktok: document.getElementById("tiktokInstance"),
-    quora: document.getElementById("quoraInstance"),
-    fandom: document.getElementById("fandomInstance"),
-    imdb: document.getElementById("imdbInstance"),
-    genius: document.getElementById("geniusInstance"),
-    ytmusic: document.getElementById("ytmusicInstance"),
-    goodreads: document.getElementById("goodreadsInstance"),
-    imgur: document.getElementById("imgurInstance"),
-    pixiv: document.getElementById("pixivInstance"),
-    ud: document.getElementById("udInstance"),
-    ultimateGuitar: document.getElementById("ultimateGuitarInstance"),
-    twitch: document.getElementById("twitchInstance"),
-    instagram: document.getElementById("instagramInstance"),
-    wolframAlpha: document.getElementById("wolframAlphaInstance"),
-    bandcamp: document.getElementById("bandcampInstance"),
-    tumblr: document.getElementById("tumblrInstance"),
-    soundcloud: document.getElementById("soundcloudInstance"),
-    reddit: document.getElementById("redditInstance"),
-    search: document.getElementById("searchInstance"),
-    translate: document.getElementById("translateInstance"),
-    snopes: document.getElementById("snopesInstance"),
-    instructables: document.getElementById("instructablesInstance"),
-    knowyourmeme: document.getElementById("knowyourmemeInstance"),
-    reuters: document.getElementById("reutersInstance"),
-    stackoverflow: document.getElementById("stackoverflowInstance"),
-  };
+const api = globalThis.browser || chrome;
+const L = globalThis.PredirectLib;
+const SERVICES = L.SERVICES;
 
-  // Load saved preferences from storage
-  chrome.storage.sync
-    .get(["redirectServices", "customInstances"])
-    .then((data) => {
-      let defaultRedirectServices = {
-        youtube: true,
-        twitter: true,
-        medium: true,
-        tiktok: true,
-        quora: true,
-        fandom: true,
-        imdb: true,
-        genius: true,
-        ytmusic: true,
-        goodreads: true,
-        imgur: true,
-        pixiv: true,
-        ud: true,
-        ultimateGuitar: true,
-        twitch: false,
-        instagram: false,
-        wolframAlpha: false,
-        bandcamp: true,
-        tumblr: true,
-        soundcloud: true,
-        reddit: true,
-        instructables: true,
-        knowyourmeme: true,
-        search: false,
-        translate: true,
-        snopes: false,
-        reuters: false,
-        stackoverflow: false,
-      };
-      let defaultCustomInstances = {
-        youtubeInstance: "",
-        twitterInstance: "",
-        mediumInstance: "",
-        tiktokInstance: "",
-        quoraInstance: "",
-        fandomInstance: "",
-        imdbInstance: "",
-        geniusInstance: "",
-        ytmusicInstance: "",
-        goodreadsInstance: "",
-        imgurInstance: "",
-        pixivInstance: "",
-        udInstance: "",
-        ultimateGuitarInstance: "",
-        twitchInstance: "",
-        instagramInstance: "",
-        wolframAlphaInstance: "",
-        bandcampInstance: "",
-        tumblrInstance: "",
-        soundcloudInstance: "",
-        redditInstance: "",
-        instructablesInstance: "",
-        knowyourmemeInstance: "",
-        searchInstance: "",
-        translateInstance: "",
-        snopesInstance: "",
-        reutersInstance: "",
-        stackoverflowInstance: "",
-      };
-      const savedRedirectServices =
-        data.redirectServices || defaultRedirectServices;
-      const customInstances = data.customInstances || defaultCustomInstances;
+let saveTimer = null;
 
-      if (savedRedirectServices) {
-        checkboxes.forEach((checkbox) => {
-          checkbox.checked = savedRedirectServices[checkbox.id];
-        });
-      }
-      if (customInstances) {
-        inputs.forEach((input) => {
-          input.value = customInstances[input.id];
-        });
-      }
-    });
+function el(id) {
+  return document.getElementById(id);
+}
 
-  function saveOptions() {
-    const redirectServices = {
-      youtube: document.getElementById("youtube").checked,
-      twitter: document.getElementById("twitter").checked,
-      medium: document.getElementById("medium").checked,
-      tiktok: document.getElementById("tiktok").checked,
-      quora: document.getElementById("quora").checked,
-      fandom: document.getElementById("fandom").checked,
-      imdb: document.getElementById("imdb").checked,
-      genius: document.getElementById("genius").checked,
-      ytmusic: document.getElementById("ytmusic").checked,
-      goodreads: document.getElementById("goodreads").checked,
-      imgur: document.getElementById("imgur").checked,
-      pixiv: document.getElementById("pixiv").checked,
-      ud: document.getElementById("ud").checked,
-      ultimateGuitar: document.getElementById("ultimateGuitar").checked,
-      twitch: document.getElementById("twitch").checked,
-      instagram: document.getElementById("instagram").checked,
-      wolframAlpha: document.getElementById("wolframAlpha").checked,
-      bandcamp: document.getElementById("bandcamp").checked,
-      tumblr: document.getElementById("tumblr").checked,
-      soundcloud: document.getElementById("soundcloud").checked,
-      reddit: document.getElementById("reddit").checked,
-      instructables: document.getElementById("instructables").checked,
-      knowyourmeme: document.getElementById("knowyourmeme").checked,
-      search: document.getElementById("search").checked,
-      translate: document.getElementById("translate").checked,
-      snopes: document.getElementById("snopes").checked,
-      reuters: document.getElementById("reuters").checked,
-      stackoverflow: document.getElementById("stackoverflow").checked,
-    };
-    const customInstances = {
-      youtubeInstance: instances.youtube.value || "",
-      twitterInstance: instances.twitter.value || "",
-      mediumInstance: instances.medium.value || "",
-      tiktokInstance: instances.tiktok.value || "",
-      quoraInstance: instances.quora.value || "",
-      fandomInstance: instances.fandom.value || "",
-      imdbInstance: instances.imdb.value || "",
-      geniusInstance: instances.genius.value || "",
-      ytmusicInstance: instances.ytmusic.value || "",
-      goodreadsInstance: instances.goodreads.value || "",
-      imgurInstance: instances.imgur.value || "",
-      pixivInstance: instances.pixiv.value || "",
-      udInstance: instances.ud.value || "",
-      ultimateGuitarInstance: instances.ultimateGuitar.value || "",
-      twitchInstance: instances.twitch.value || "",
-      instagramInstance: instances.instagram.value || "",
-      wolframAlphaInstance: instances.wolframAlpha.value || "",
-      bandcampInstance: instances.bandcamp.value || "",
-      tumblrInstance: instances.tumblr.value || "",
-      soundcloudInstance: instances.soundcloud.value || "",
-      redditInstance: instances.reddit.value || "",
-      instructablesInstance: instances.instructables.value || "",
-      knowyourmemeInstance: instances.knowyourmeme.value || "",
-      searchInstance: instances.search.value || "",
-      translateInstance: instances.translate.value || "",
-      snopesInstance: instances.snopes.value || "",
-      reutersInstance: instances.reuters.value || "",
-      stackoverflowInstance: instances.stackoverflow.value || "",
-    };
+function customValue(service) {
+  const input = el(SERVICES[service].customKey);
+  return input ? input.value.trim() : "";
+}
 
-    // Save preferences to storage
-    chrome.storage.sync.set({ redirectServices, customInstances });
-    chrome.runtime.sendMessage({
-      type: "updateOptions",
-      redirectServices,
-      customInstances,
-    });
+function collect() {
+  const redirectServices = {};
+  const customInstances = {};
+  for (const [key, svc] of Object.entries(SERVICES)) {
+    redirectServices[key] = Boolean(el(key) && el(key).checked);
+    customInstances[svc.customKey] = customValue(key);
+  }
+  return { redirectServices, customInstances };
+}
+
+async function persist() {
+  const payload = collect();
+  try {
+    await api.runtime.sendMessage({ type: "updateOptions", ...payload });
+  } catch (error) {
+    console.warn("Predirect: could not update rules", error);
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 400);
+}
+
+function decorate(key, svc) {
+  const checkbox = el(key);
+  const input = el(svc.customKey);
+  const stat = document.querySelector('[data-stat="' + key + '"]');
+  const errorEl = document.querySelector('[data-error="' + svc.customKey + '"]');
+  const instances = Array.isArray(svc.instances) ? svc.instances : [];
+  const working = instances.filter((i) => i.status === "verified").length;
+  const challenged = instances.filter((i) => i.status === "challenge").length;
+  const hasCustom = Boolean(input && input.value.trim());
+
+  if (stat) {
+    if (working > 0) {
+      stat.textContent = working + "/" + instances.length + " verified";
+      stat.className = "stat good";
+    } else if (challenged > 0) {
+      stat.textContent = challenged + " bot-check";
+      stat.className = "stat warn";
+    } else if (instances.length > 0) {
+      stat.textContent = instances.length + " unverified";
+      stat.className = "stat warn";
+    } else if (hasCustom) {
+      stat.textContent = "custom";
+      stat.className = "stat good";
+    } else {
+      stat.textContent = "no instances";
+      stat.className = "stat bad";
+    }
+    stat.title = instances.slice(0, 6).map((i) => i.host + " (" + i.status + ")").join("\n") || "No working instance was found for this service.";
   }
 
-  // Add change event listeners to checkboxes
-  checkboxes.forEach((checkbox) => {
-    checkbox.addEventListener("change", saveOptions);
-  });
-  inputs.forEach((input) => {
-    input.addEventListener("input", saveOptions);
-  });
+  let error = "";
+  if (input) {
+    const parsed = input.value.trim() ? L.parseInstance(input.value) : null;
+    error = (parsed && parsed.error) || "";
+    input.placeholder = hasCustom ? "Custom instance" : instances.length ? "Auto: " + instances[0].host : "No working instance";
+    input.classList.toggle("invalid", Boolean(error));
+    input.title = error || (hasCustom ? "Custom instance used instead of the automatic list." : "");
+  }
+  if (errorEl) errorEl.textContent = error;
+
+  if (checkbox) {
+    const usable = instances.length > 0 || hasCustom;
+    checkbox.disabled = !usable;
+    checkbox.parentElement.title = usable ? "" : "No working instance - enter a custom one first";
+  }
+}
+
+let isAndroid = false;
+let isFirefox = false;
+
+async function requiredOrigins() {
+  const keys = Object.keys(SERVICES).filter((key) => el(key) && el(key).checked);
+  return L.requiredOrigins(keys);
+}
+
+async function refreshPermissionBanner() {
+  const banner = el("banner");
+  const origins = await requiredOrigins();
+  let granted = true;
+  try {
+    granted = !origins.length || (await api.permissions.contains({ origins }));
+  } catch {
+    granted = true;
+  }
+  banner.hidden = granted || isAndroid;
+  if (!granted && !isAndroid) {
+    el("grant").hidden = isFirefox;
+    el("bannerText").textContent = isFirefox
+      ? "Site access is off. Re-enable it in the add-on's Permissions settings."
+      : "Site access is needed for the redirects you enabled.";
+  }
+}
+
+async function requestMissing() {
+  if (isAndroid || isFirefox) return true;
+  const origins = await requiredOrigins();
+  if (!origins.length) return true;
+  const granted = await api.permissions.request({ origins });
+  if (granted) {
+    await refreshPermissionBanner();
+    api.runtime.sendMessage({ type: "refreshRules" }).catch(() => {});
+  } else {
+    el("banner").hidden = false;
+    el("bannerText").textContent = "Site access was declined. Redirects stay off until it is granted.";
+  }
+  return granted;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const platform = await api.runtime.getPlatformInfo().catch(() => ({ os: "unknown" }));
+  isAndroid = platform.os === "android";
+  isFirefox = typeof api.runtime.getBrowserInfo === "function";
+  const data = await api.storage.sync.get(["redirectServices", "customInstances"]).catch(() => ({}));
+  const settings = L.mergeSettings(data);
+
+  for (const [key, svc] of Object.entries(SERVICES)) {
+    const checkbox = el(key);
+    const input = el(svc.customKey);
+    if (checkbox) checkbox.checked = Boolean(settings.redirectServices[key]);
+    if (input) input.value = settings.customInstances[svc.customKey] || "";
+    decorate(key, svc);
+
+    if (checkbox) {
+      checkbox.addEventListener("change", async () => {
+        if (checkbox.checked && !isAndroid && !isFirefox) {
+          const granted = await api.permissions.request({ origins: svc.origins });
+          if (!granted) {
+            checkbox.checked = false;
+            el("banner").hidden = false;
+            el("bannerText").textContent = "Site access for " + svc.name + " was declined.";
+            return;
+          }
+        }
+        decorate(key, svc);
+        await persist();
+        await refreshPermissionBanner();
+      });
+    }
+
+    if (input) {
+      input.addEventListener("input", () => {
+        decorate(key, svc);
+        scheduleSave();
+      });
+      input.addEventListener("blur", persist);
+    }
+  }
+
+  el("grant").addEventListener("click", requestMissing);
+
+  const meta = el("meta");
+  if (meta) {
+    const version = api.runtime.getManifest().version;
+    const total = Object.values(SERVICES).reduce((sum, svc) => sum + (svc.instances || []).filter((i) => i.status === "verified").length, 0);
+    meta.textContent = "v" + version + " · " + total + " verified instances · checked " + L.DATA.checkedAt;
+  }
+
+  await refreshPermissionBanner();
 });

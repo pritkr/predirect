@@ -4,291 +4,190 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <title>Predirect- Options</title>
+    <title>Predirect - Options</title>
     <link rel="stylesheet" href="../assets/popup.css" />
   </head>
   <body>
-    <h2>Predirect</h2>
+    <header class="top">
+      <h2>Predirect</h2>
+      <div id="banner" class="banner" hidden>
+        <span id="bannerText"></span>
+        <button id="grant" class="button">Grant access</button>
+      </div>
+    </header>
 
-    <label> <input type="checkbox" id="youtube" checked />YouTube </label>
-    <input
-      type="text"
-      id="youtubeInstance"
-      placeholder="Custom (eg- 'yewtu.be')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
+      <div class="service" data-service="youtube">
+        <label for="youtube"><input type="checkbox" id="youtube" />YouTube</label>
+        <span class="stat" data-stat="youtube"></span>
+        <input type="text" id="youtubeInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="youtubeInstance"></span>
+      </div>
+      <div class="service" data-service="twitter">
+        <label for="twitter"><input type="checkbox" id="twitter" />Twitter / X</label>
+        <span class="stat" data-stat="twitter"></span>
+        <input type="text" id="twitterInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="twitterInstance"></span>
+      </div>
+      <div class="service" data-service="medium">
+        <label for="medium"><input type="checkbox" id="medium" />Medium</label>
+        <span class="stat" data-stat="medium"></span>
+        <input type="text" id="mediumInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="mediumInstance"></span>
+      </div>
+      <div class="service" data-service="tiktok">
+        <label for="tiktok"><input type="checkbox" id="tiktok" />TikTok</label>
+        <span class="stat" data-stat="tiktok"></span>
+        <input type="text" id="tiktokInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="tiktokInstance"></span>
+      </div>
+      <div class="service" data-service="quora">
+        <label for="quora"><input type="checkbox" id="quora" />Quora</label>
+        <span class="stat" data-stat="quora"></span>
+        <input type="text" id="quoraInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="quoraInstance"></span>
+      </div>
+      <div class="service" data-service="fandom">
+        <label for="fandom"><input type="checkbox" id="fandom" />Fandom</label>
+        <span class="stat" data-stat="fandom"></span>
+        <input type="text" id="fandomInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="fandomInstance"></span>
+      </div>
+      <div class="service" data-service="imdb">
+        <label for="imdb"><input type="checkbox" id="imdb" />IMDb</label>
+        <span class="stat" data-stat="imdb"></span>
+        <input type="text" id="imdbInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="imdbInstance"></span>
+      </div>
+      <div class="service" data-service="genius">
+        <label for="genius"><input type="checkbox" id="genius" />Genius</label>
+        <span class="stat" data-stat="genius"></span>
+        <input type="text" id="geniusInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="geniusInstance"></span>
+      </div>
+      <div class="service" data-service="ytmusic">
+        <label for="ytmusic"><input type="checkbox" id="ytmusic" />YouTube Music</label>
+        <span class="stat" data-stat="ytmusic"></span>
+        <input type="text" id="ytmusicInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="ytmusicInstance"></span>
+      </div>
+      <div class="service" data-service="goodreads">
+        <label for="goodreads"><input type="checkbox" id="goodreads" />Goodreads</label>
+        <span class="stat" data-stat="goodreads"></span>
+        <input type="text" id="goodreadsInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="goodreadsInstance"></span>
+      </div>
+      <div class="service" data-service="imgur">
+        <label for="imgur"><input type="checkbox" id="imgur" />Imgur</label>
+        <span class="stat" data-stat="imgur"></span>
+        <input type="text" id="imgurInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="imgurInstance"></span>
+      </div>
+      <div class="service" data-service="pixiv">
+        <label for="pixiv"><input type="checkbox" id="pixiv" />Pixiv</label>
+        <span class="stat" data-stat="pixiv"></span>
+        <input type="text" id="pixivInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="pixivInstance"></span>
+      </div>
+      <div class="service" data-service="ud">
+        <label for="ud"><input type="checkbox" id="ud" />Urban Dictionary</label>
+        <span class="stat" data-stat="ud"></span>
+        <input type="text" id="udInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="udInstance"></span>
+      </div>
+      <div class="service" data-service="ultimateGuitar">
+        <label for="ultimateGuitar"><input type="checkbox" id="ultimateGuitar" />Ultimate Guitar</label>
+        <span class="stat" data-stat="ultimateGuitar"></span>
+        <input type="text" id="ultimateGuitarInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="ultimateGuitarInstance"></span>
+      </div>
+      <div class="service" data-service="twitch">
+        <label for="twitch"><input type="checkbox" id="twitch" />Twitch</label>
+        <span class="stat" data-stat="twitch"></span>
+        <input type="text" id="twitchInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="twitchInstance"></span>
+      </div>
+      <div class="service" data-service="instagram">
+        <label for="instagram"><input type="checkbox" id="instagram" />Instagram</label>
+        <span class="stat" data-stat="instagram"></span>
+        <input type="text" id="instagramInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="instagramInstance"></span>
+      </div>
+      <div class="service" data-service="wolframAlpha">
+        <label for="wolframAlpha"><input type="checkbox" id="wolframAlpha" />WolframAlpha</label>
+        <span class="stat" data-stat="wolframAlpha"></span>
+        <input type="text" id="wolframAlphaInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="wolframAlphaInstance"></span>
+      </div>
+      <div class="service" data-service="bandcamp">
+        <label for="bandcamp"><input type="checkbox" id="bandcamp" />Bandcamp</label>
+        <span class="stat" data-stat="bandcamp"></span>
+        <input type="text" id="bandcampInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="bandcampInstance"></span>
+      </div>
+      <div class="service" data-service="tumblr">
+        <label for="tumblr"><input type="checkbox" id="tumblr" />Tumblr</label>
+        <span class="stat" data-stat="tumblr"></span>
+        <input type="text" id="tumblrInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="tumblrInstance"></span>
+      </div>
+      <div class="service" data-service="soundcloud">
+        <label for="soundcloud"><input type="checkbox" id="soundcloud" />SoundCloud</label>
+        <span class="stat" data-stat="soundcloud"></span>
+        <input type="text" id="soundcloudInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="soundcloudInstance"></span>
+      </div>
+      <div class="service" data-service="reddit">
+        <label for="reddit"><input type="checkbox" id="reddit" />Reddit</label>
+        <span class="stat" data-stat="reddit"></span>
+        <input type="text" id="redditInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="redditInstance"></span>
+      </div>
+      <div class="service" data-service="instructables">
+        <label for="instructables"><input type="checkbox" id="instructables" />Instructables</label>
+        <span class="stat" data-stat="instructables"></span>
+        <input type="text" id="instructablesInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="instructablesInstance"></span>
+      </div>
+      <div class="service" data-service="knowyourmeme">
+        <label for="knowyourmeme"><input type="checkbox" id="knowyourmeme" />Know Your Meme</label>
+        <span class="stat" data-stat="knowyourmeme"></span>
+        <input type="text" id="knowyourmemeInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="knowyourmemeInstance"></span>
+      </div>
+      <div class="service" data-service="search">
+        <label for="search"><input type="checkbox" id="search" />Search</label>
+        <span class="stat" data-stat="search"></span>
+        <input type="text" id="searchInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="searchInstance"></span>
+      </div>
+      <div class="service" data-service="translate">
+        <label for="translate"><input type="checkbox" id="translate" />Translate</label>
+        <span class="stat" data-stat="translate"></span>
+        <input type="text" id="translateInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="translateInstance"></span>
+      </div>
+      <div class="service" data-service="snopes">
+        <label for="snopes"><input type="checkbox" id="snopes" />Snopes</label>
+        <span class="stat" data-stat="snopes"></span>
+        <input type="text" id="snopesInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="snopesInstance"></span>
+      </div>
+      <div class="service" data-service="reuters">
+        <label for="reuters"><input type="checkbox" id="reuters" />Reuters</label>
+        <span class="stat" data-stat="reuters"></span>
+        <input type="text" id="reutersInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="reutersInstance"></span>
+      </div>
+      <div class="service" data-service="stackoverflow">
+        <label for="stackoverflow"><input type="checkbox" id="stackoverflow" />Stack Overflow</label>
+        <span class="stat" data-stat="stackoverflow"></span>
+        <input type="text" id="stackoverflowInstance" placeholder="Custom instance" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <span class="error" data-error="stackoverflowInstance"></span>
+      </div>
 
-    <label> <input type="checkbox" id="twitter" checked />Twitter </label>
-    <input
-      type="text"
-      id="twitterInstance"
-      placeholder="Custom (eg- 'nitter.net')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label> <input type="checkbox" id="reddit" checked />Reddit </label>
-    <input
-      type="text"
-      id="redditInstance"
-      placeholder="Custom (eg- 'l.opnxng.com')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="medium" checked />Medium </label>
-    <input
-      type="text"
-      id="mediumInstance"
-      placeholder="Custom (eg- 'scribe.rip')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="tiktok" checked />Tiktok </label>
-    <input
-      type="text"
-      id="tiktokInstance"
-      placeholder="Custom (eg- 'tik.hostux.net')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="quora" checked />Quora </label>
-    <input
-      type="text"
-      id="quoraInstance"
-      placeholder="Custom (eg- 'quetre.iket.me')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="fandom" checked />Fandom </label>
-    <input
-      type="text"
-      id="fandomInstance"
-      placeholder="Custom (eg- 'antifandom.com')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="imdb" checked />IMDB </label>
-    <input
-      type="text"
-      id="imdbInstance"
-      placeholder="Custom (eg- 'ld.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="genius" checked />Genius </label>
-    <input
-      type="text"
-      id="geniusInstance"
-      placeholder="Custom (eg- 'dm.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="ytmusic" checked />YouTube Music </label>
-    <input
-      type="text"
-      id="ytmusicInstance"
-      placeholder="Custom (eg- 'beatbump.io')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="goodreads" checked />Goodreads </label>
-    <input
-      type="text"
-      id="goodreadsInstance"
-      placeholder="Custom (eg- 'bl.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="imgur" checked />Imgur </label>
-    <input
-      type="text"
-      id="imgurInstance"
-      placeholder="Custom (eg- 'rimgo.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    /><br />
-    <label> <input type="checkbox" id="translate" checked />Translate </label>
-    <input
-      type="text"
-      id="translateInstance"
-      placeholder="Custom (eg- 'mozhi.aryak.me')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="pixiv" checked />Pixiv </label>
-    <input
-      type="text"
-      id="pixivInstance"
-      placeholder="Custom (eg- 'pixivfe.exozy.me')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="ud" checked />Urban Dictionary </label>
-    <input
-      type="text"
-      id="udInstance"
-      placeholder="Custom (eg- 'rd.bloat.cat')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label>
-      <input type="checkbox" id="ultimateGuitar" checked />Ultimate Guitar
-    </label>
-    <input
-      type="text"
-      id="ultimateGuitarInstance"
-      placeholder="Custom (eg- 'freetar.androidloves.me')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="bandcamp" checked />Bandcamp </label>
-    <input
-      type="text"
-      id="bandcampInstance"
-      placeholder="Custom (eg- 'tent.sny.sh')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="tumblr" checked />Tumblr </label>
-    <input
-      type="text"
-      id="tumblrInstance"
-      placeholder="Custom (eg- 'tb.opnxng.com')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="soundcloud" checked />SoundCloud </label>
-    <input
-      type="text"
-      id="soundcloudInstance"
-      placeholder="Custom (eg- 'tubo.migalmoreno.com')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label>
-      <input type="checkbox" id="knowyourmeme" checked />Know Your Meme
-    </label>
-    <input
-      type="text"
-      id="knowyourmemeInstance"
-      placeholder="Custom (eg- 'mm.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label>
-      <input type="checkbox" id="instructables" checked />Instructables
-    </label>
-    <input
-      type="text"
-      id="instructablesInstance"
-      placeholder="Custom (eg- 'ds.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label> <input type="checkbox" id="search" checked />Search</label>
-    <input
-      type="text"
-      id="searchInstance"
-      placeholder="Custom (eg- 'searx.be')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label> <input type="checkbox" id="twitch" checked />Twitch </label>
-    <input
-      type="text"
-      id="twitchInstance"
-      placeholder="Custom (eg- 'ttv.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label> <input type="checkbox" id="instagram" checked />Instagram </label>
-    <input
-      type="text"
-      id="instagramInstance"
-      placeholder="Custom (eg- 'ig.opnxng.com')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label>
-      <input type="checkbox" id="stackoverflow" checked />Stack Overflow
-    </label>
-    <input
-      type="text"
-      id="stackoverflowInstance"
-      placeholder="Custom (eg- 'ao.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-
-    <label>
-      <input type="checkbox" id="wolframAlpha" checked />WolframAlpha
-    </label>
-    <input
-      type="text"
-      id="wolframAlphaInstance"
-      placeholder="Custom (eg- 'wolfree.pages.dev')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label> <input type="checkbox" id="reuters" checked />Reuters </label>
-    <input
-      type="text"
-      id="reutersInstance"
-      placeholder="Custom (eg- 'neuters.de')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
-    <br />
-    <label> <input type="checkbox" id="snopes" checked />Snopes </label>
-    <input
-      type="text"
-      id="snopesInstance"
-      placeholder="Custom (eg- 'sd.vern.cc')"
-      autocorrect="off"
-      autocapitalize="none"
-    />
+    <small id="meta" class="meta"></small>
+    <script src="../instances.js"></script>
+    <script src="../lib.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

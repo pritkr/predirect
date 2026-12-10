@@ -240,3 +240,6 @@ ul li {
 .request:hover {
   opacity: 75%;
 }
+#summary {
+  margin-top: calc(var(--font-size) * var(--line-height));
+}

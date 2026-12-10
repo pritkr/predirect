@@ -134,6 +134,9 @@ table {
   --text-color: #262626;
   --background-color: #ffffff;
   --primary-color: #4385be;
+  --button-text-color: #ffffff;
+  --green-color: #3bb273;
+  --red-color: #af3029;
   --input-border-color: #eee;
   --input-placeholder-color: #aaa;
 }
@@ -243,4 +246,123 @@ input[type="text"] {
 }
 input[type="text"]::placeholder {
   color: var(--input-placeholder-color);
+}
+
+/*----------------------------------------------------------------------------------------------------*/
+/* Popup layout (1.3) */
+body {
+  width: 380px;
+  max-height: 580px;
+  margin: 0;
+  padding: 0.6rem 0.7rem 0.8rem;
+  overflow-y: auto;
+}
+.top {
+  position: sticky;
+  top: -0.6rem;
+  z-index: 3;
+  background: var(--background-color);
+  padding: 0.6rem 0 0.35rem;
+}
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid var(--primary-color);
+  border-radius: 6px;
+}
+.banner[hidden] {
+  display: none;
+}
+.button {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--button-text-color);
+  background: var(--primary-color);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+.button:hover {
+  opacity: 0.8;
+}
+.service {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.1rem 0.5rem;
+  padding: 0.32rem 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+}
+.service label {
+  margin: 0;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.service label:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.service input[type="checkbox"] {
+  width: 2.2em;
+  height: 1.1em;
+  margin-right: 0.45rem;
+}
+.service input[type="checkbox"]:after {
+  width: 1.1em;
+  height: 1.1em;
+}
+.service input[type="checkbox"]:checked:after {
+  left: calc(100% - 1.1em);
+}
+.service input[type="text"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.15rem 0 0.1rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.7rem;
+}
+.stat {
+  font-size: 0.62rem;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.stat.good {
+  color: var(--green-color);
+}
+.stat.warn {
+  color: #c08a00;
+}
+.stat.bad {
+  color: var(--red-color);
+}
+input.invalid {
+  border-color: var(--red-color) !important;
+}
+.meta {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 0.62rem;
+  opacity: 0.6;
+}
+
+.error {
+  grid-column: 1 / -1;
+  font-size: 0.62rem;
+  line-height: 1.3;
+  color: var(--red-color);
+}
+.error:empty {
+  display: none;
 }

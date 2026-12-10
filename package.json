@@ -1,0 +1,13 @@
+{
+  "name": "predirect",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Manifest V3 extension that redirects popular sites to privacy-friendly frontends",
+  "scripts": {
+    "test": "bun test",
+    "build": "bun scripts/build.mjs",
+    "update-instances": "bun scripts/update-instances.mjs",
+    "check-instances": "bun scripts/update-instances.mjs --check"
+  },
+  "license": "GPL-3.0-or-later"
+}

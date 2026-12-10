@@ -1,55 +1,97 @@
 <div align="center">
 <img src="assets/icon.svg" height="90" alt="Predirect logo">
 <h1>Predirect</h1>
-<h3>A manifest v3 web extension with minimal permissions that automatically redirects popular sites to privacy friendly frontends</h3>
+<h3>A manifest v3 extension with minimal permissions that redirects popular sites to privacy-friendly frontends</h3>
 
-<a href="https://chromewebstore.google.com/detail/predirect/aiillidfcgfckfhkpiakhkkpbkknagnp"><img src = "assets/chrome.png" alt="Available in the Chrome Web Store" height="60">
-</a>
-<a href="https://addons.mozilla.org/en-US/firefox/addon/predirector/"><img src = "assets/mozilla.svg" alt="Get the addon firefox" height="60">
-</a>
-<a href="https://microsoftedge.microsoft.com/addons/detail/predirect/meehajiemfkahmhbemddchfhafmjcnij"><img src = "assets/edge.svg" alt="Get the addon Microsoft Edge" height="60">
-</a>
+<a href="https://chromewebstore.google.com/detail/predirect/aiillidfcgfckfhkpiakhkkpbkknagnp"><img src="assets/chrome.png" alt="Available in the Chrome Web Store" height="60"></a>
+<a href="https://addons.mozilla.org/en-US/firefox/addon/predirector/"><img src="assets/mozilla.svg" alt="Get the addon for Firefox" height="60"></a>
+<a href="https://microsoftedge.microsoft.com/addons/detail/predirect/meehajiemfkahmhbemddchfhafmjcnij"><img src="assets/edge.svg" alt="Get the addon for Microsoft Edge" height="60"></a>
 
-[![GitHub Repo stars](https://img.shields.io/github/stars/libreom/predirect?style=social)](https://github.com/libreom/predirect/stargazers)
-[![GitHub License](https://img.shields.io/github/license/libreom/predirect?style=social)](./COPYING)
+[![GitHub Repo stars](https://img.shields.io/github/stars/pritkr/predirect?style=social)](https://github.com/pritkr/predirect/stargazers)
+[![GitHub License](https://img.shields.io/github/license/pritkr/predirect?style=social)](./COPYING)
 
+Works in [Firefox for Android](https://addons.mozilla.org/en-US/android/addon/predirector/).
 </div>
 
-- Works in [Firefox for Android](https://addons.mozilla.org/en-US/android/addon/predirector/)
+Predirect sends the sites you open to a privacy-friendly frontend instead. It uses Manifest V3
+declarative rules, so it does not read pages, inject scripts or phone home. Only the sites you
+enable are requested as optional permissions.
 
 ## Redirects
 
-| From                                                   | To                                                                                                                                                               |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [YouTube](https://youtube.com) (Links & embeds)        | [Piped](https://github.com/TeamPiped/Piped), [Invidious](https://github.com/iv-org/invidious)                                                                    |
-| [𝕏](https://twitter.com)                               | [Nitter](https://github.com/zedeus/nitter)                                                                                                                       |
-| [Reddit](https://reddit.com)                           | [redlib](https://github.com/redlib-org/redlib)                                                                                                                   |
-| [Search](https://www.google.com)                       | [SearXNG](https://github.com/searxng/searxng)                                                                                                                    |
-| [Medium](https://medium.com)                           | [Scribe](https://sr.ht/~edwardloveall/Scribe/), [LibMedium](https://github.com/realaravinth/libmedium), [medium.rip](https://github.com/SphericalKat/medium.rip) |
-| [TikTok](https://tiktok.com)                           | [ProxiTok](https://github.com/pablouser1/ProxiTok)                                                                                                               |
-| [Quora](https://quora.com)                             | [Quetre](https://github.com/zyachel/quetre)                                                                                                                      |
-| [Instagram](https://www.instagram.com/)                | [Proxigram](https://codeberg.org/ThePenguinDev/proxigram)                                                                                                        |
-| [Fandom](https://www.fandom.com/)                      | [Breezewiki](https://gitdab.com/cadence/breezewiki)                                                                                                              |
-| [IMDb](https://www.imdb.com//)                         | [libremdb](https://github.com/zyachel/libremdb)                                                                                                                  |
-| [Genius](https://genius.com)                           | [Dumb](https://github.com/rramiachraf/dumb)                                                                                                                      |
-| [YouTube Music](https://music.youtube.com//)           | [Beatbump](https://github.com/snuffyDev/Beatbump), [Hyperpipe](https://codeberg.org/Hyperpipe/Hyperpipe)                                                         |
-| [Goodreads](https://www.goodreads.com/)                | [BiblioReads](https://github.com/nesaku/BiblioReads)                                                                                                             |
-| [Imgur](https://imgur.com/)                            | [Rimgo](https://codeberg.org/rimgo/rimgo)                                                                                                                        |
-| [Translate](https://translate.google.com/)             | [Mozhi](https://codeberg.org/aryak/mozhi)                                                                                                                        |
-| [Pixiv](https://www.pixiv.net/)                        | [Pixivfe](https://codeberg.org/vnpower/pixivfe)                                                                                                                  |
-| [Urban Dictionary](https://www.urbandictionary.com/)   | [Rural Dictionary](https://codeberg.org/zortazert/rural-dictionary/)                                                                                             |
-| [Ultimate Guitar](https://www.ultimate-guitar.com/)    | [freetar](https://github.com/kmille/freetar)                                                                                                                     |
-| [Bandcamp](https://bandcamp.com/)                      | [Tent](https://forgejo.sny.sh/sun/Tent)                                                                                                                          |
-| [Tumblr](https://tumblr.com/)                          | [Priviblur](https://github.com/syeopite/priviblur)                                                                                                               |
-| [Soundcloud](https://www.ultimate-guitar.com/)         | [Tubo](https://github.com/migalmoreno/tubo)                                                                                                                      |
-| [Know Your Meme](https://knowyourmeme.com/)            | [MeMe](https://git.vern.cc/cobra/MeMe)                                                                                                                           |
-| [Instructables](https://www.instructables.com/)        | [Destructables](https://git.vern.cc/cobra/Destructables)                                                                                                         |
-| [Stack Exchange/ Overflow](https://stackexchange.com/) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow)                                                                                             |
-| [Twitch](https://www.twitch.tv/)                       | [SafeTwitch](https://codeberg.org/SafeTwitch/safetwitch)                                                                                                         |
-| [WolframAlpha](https://www.wolframalpha.com/)          | [Wolfree](https://codeberg.org/wolfree/wolfree-dockerfile)                                                                                                       |
-| [Reuters](https://reuters.com/)                        | [Neuters](https://github.com/HookedBehemoth/neuters)                                                                                                             |
-| [Snopes](https://reuters.com/)                         | [Suds](https://git.vern.cc/cobra/Suds)                                                                                                                           |
+| From | To | Default |
+| --- | --- | --- |
+| [YouTube](https://youtube.com) links, embeds, Shorts, `youtu.be` | [Invidious](https://github.com/iv-org/invidious), [Piped](https://github.com/TeamPiped/Piped), [CloudTube](https://sr.ht/~cadence/tube/) | on |
+| [X / Twitter](https://x.com) | [Nitter](https://github.com/zedeus/nitter) | on |
+| [Reddit](https://reddit.com) | [Redlib](https://github.com/redlib-org/redlib) | on |
+| [Medium](https://medium.com) | [Scribe](https://sr.ht/~edwardloveall/Scribe/), [LibMedium](https://github.com/realaravinth/libmedium) | on |
+| [TikTok](https://tiktok.com) | [ProxiTok](https://github.com/pablouser1/ProxiTok) | off |
+| [Fandom](https://fandom.com) | [BreezeWiki](https://gitdab.com/cadence/breezewiki) | on |
+| [IMDb](https://imdb.com) | [LibremDB](https://github.com/zyachel/libremdb) | on |
+| [Genius](https://genius.com) | [Dumb](https://github.com/rramiachraf/dumb) | on |
+| [YouTube Music](https://music.youtube.com) | [Hyperpipe](https://codeberg.org/Hyperpipe/Hyperpipe) | on |
+| [Goodreads](https://goodreads.com) | [BiblioReads](https://github.com/nesaku/BiblioReads) | on |
+| [Imgur](https://imgur.com) | [Rimgo](https://codeberg.org/rimgo/rimgo) | on |
+| [Ultimate Guitar](https://ultimate-guitar.com) | [Freetar](https://github.com/kmille/freetar) | on |
+| [Twitch](https://twitch.tv) | [SafeTwitch](https://codeberg.org/SafeTwitch/safetwitch) | on |
+| [Bandcamp](https://bandcamp.com) | [Tent](https://forgejo.sny.sh/sun/Tent) | on |
+| [Tumblr](https://tumblr.com) | [Priviblur](https://github.com/syeopite/priviblur) | on |
+| [SoundCloud](https://soundcloud.com) | [Soundcloak](https://codeberg.org/soundcloak/soundcloak) | on |
+| [Translate](https://translate.google.com) | [Mozhi](https://codeberg.org/aryak/mozhi), [SimplyTranslate](https://simple-web.org/projects/simplytranslate.html), [Lingva](https://github.com/TheDavidDelta/lingva-translate) | on |
+| Search on Google | [SearXNG](https://github.com/searxng/searxng) | off |
+| [Quora](https://quora.com) | [Quetre](https://github.com/zyachel/quetre) | off |
+| [Pixiv](https://pixiv.net) | [PixivFE](https://codeberg.org/vnpower/pixivfe) | off |
+| [Urban Dictionary](https://urbandictionary.com) | [Rural Dictionary](https://codeberg.org/zortazert/rural-dictionary) | off |
+| [Instagram](https://instagram.com) | [Proxigram](https://codeberg.org/ThePenguinDev/proxigram) | off |
+| [WolframAlpha](https://wolframalpha.com) | [Wolfree](https://codeberg.org/wolfree/wolfree-dockerfile) | off |
+| [Instructables](https://instructables.com) | [Structables](https://git.vern.cc/cobra/Destructables) | off |
+| [Know Your Meme](https://knowyourmeme.com) | [MeMe](https://git.vern.cc/cobra/MeMe) | off |
+| [Snopes](https://snopes.com) | [Suds](https://git.vern.cc/cobra/Suds) | off |
+| [Reuters](https://reuters.com) | [Neuters](https://github.com/HookedBehemoth/neuters) | off |
+| [Stack Overflow / Stack Exchange](https://stackexchange.com) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow) | off |
+
+Anything can be pointed at a custom instance from the popup. A custom origin always wins over the
+automatic list.
+
+## Instances
+
+Instance lists are not hand-written guesses. [`scripts/update-instances.mjs`](scripts/update-instances.mjs)
+checks every known host for the expected frontend page, measures latency, notes Cloudflare and
+first-party analytics, and ranks what is left. The extension then rotates daily among the top five
+for each service instead of switching on every alarm.
+
+- [INSTANCES.md](INSTANCES.md) - the last health report, with working counts per service.
+- Services with no working instance are kept **off** by default instead of redirecting to a dead host.
+- A custom instance with HTTP basic-auth credentials is rejected, because declarative redirects cannot carry credentials.
+
+Refresh the lists before a release:
+
+```sh
+bun run update-instances
+bun test && bun run build
+```
+
+## Development
+
+Requires [Bun](https://bun.sh) and `zip`.
+
+```sh
+bun install          # no runtime dependencies; keeps the lockfile in sync
+bun test             # rule engine, instance data and manifest checks
+bun run build        # dist/predirect-chrome-<version>.zip, dist/predirect-firefox-<version>.xpi
+```
+
+Load `dist/chrome` as an unpacked extension, or open `dist/predirect-firefox-<version>.xpi` in
+Firefox. Chrome grants the optional host permissions from the onboarding page; Firefox asks at
+install time and the onboarding page just explains what is happening.
+
+## Privacy
+
+- No analytics, telemetry, remote code or accounts.
+- Settings live in `storage.sync`; the install ID used for daily instance rotation is local only.
+- Host permissions are optional and limited to the sites you switch on.
+- All redirects are declarative and evaluated by the browser.
 
 ## Attribution
 
-Icon modified from u-turn by Creative Stall from [Noun Project](https://thenounproject.com/browse/icons/term/u-turn/) (CC BY 3.0)
+Icon modified from u-turn by Creative Stall from [Noun Project](https://thenounproject.com/browse/icons/term/u-turn/) (CC BY 3.0).
