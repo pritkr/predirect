@@ -1,6 +1,6 @@
 # Instance health
 
-Checked **2026-12-10**. Instances that answered with a real frontend page are kept; challenge pages (Anubis / Cloudflare) are kept as fallbacks only for services with no verified host, and ranked lower. Candidate hosts come from the previous list and the pinned LibRedirect feed (`5b11a002b7c19b65e46aa0845925a2aafc105dc6`).
+Checked **2026-12-10**. Instances that answered with a real frontend page are kept; challenge pages (Anubis / Cloudflare) are kept but only used as fallbacks when no verified host exists. Candidate hosts come from the previous list and the pinned LibRedirect feed (`5b11a002b7c19b65e46aa0845925a2aafc105dc6`).
 
 | Service | Frontend | Working / tested | Challenge | Preferred instances | Default |
 |---|---|---|---|---|---|

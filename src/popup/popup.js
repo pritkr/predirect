@@ -61,8 +61,27 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    persist().then(refreshStatus);
+    persist().then(() => {
+      uncheckInvalid();
+      refreshStatus();
+    });
   }, 400);
+}
+
+/** The background fails closed on an invalid custom instance; mirror that by
+ * unchecking the service so the popup does not show it as active. */
+function uncheckInvalid() {
+  for (const [key, svc] of Object.entries(SERVICES)) {
+    const box = el(key);
+    const input = el(svc.customKey);
+    if (!box || !input || !box.checked) continue;
+    const raw = input.value.trim();
+    const parsed = raw ? L.parseInstance(raw) : null;
+    if (parsed && parsed.error) {
+      box.checked = false;
+      decorate(key, svc);
+    }
+  }
 }
 
 async function refreshStatus() {
@@ -106,6 +125,7 @@ async function refreshStatus() {
   }
   node.hidden = problems.length === 0;
   node.textContent = problems.join(" ");
+  return last;
 }
 
 function showBanner(text) {
@@ -172,7 +192,10 @@ function decorate(key, svc) {
     errorEl.textContent =
       customError ||
       (priorInvalid
-        ? "Previous custom instance was invalid. Enter a new address, or leave empty and enable to use automatic rotation."
+        ? "Previous custom instance was invalid. " +
+          (instances.length
+            ? "Enter a new address, or leave empty and enable to use automatic rotation."
+            : "Enter a new address; this service has no automatic instances.")
         : "") ||
       customWarning ||
       (!usable ? "No working instance. Enter a custom one to enable this service." : "");
@@ -182,6 +205,7 @@ function decorate(key, svc) {
     // An upgraded install may have a stored "on" value for a service whose
     // instances disappeared. Never trap the user with a checked, disabled box.
     checkbox.disabled = !usable && !checkbox.checked;
+    checkbox.parentElement.classList.toggle("disabled", checkbox.disabled);
     checkbox.setAttribute("aria-describedby", key + "Stat " + svc.customKey + "Error");
     checkbox.parentElement.title = usable || checkbox.checked ? "" : "No working instance - enter a custom one first";
   }
@@ -223,9 +247,14 @@ async function requestMissing() {
       } catch (error) {
         console.warn("Predirect: could not refresh rules", error);
       }
-      await refreshStatus();
+      const last = await refreshStatus();
       const live = el("liveStatus");
-      if (live) live.textContent = "Site access granted. Redirects are now active.";
+      if (live) {
+        live.textContent =
+          last && last.rules > 0 && last.ok !== false
+            ? "Site access granted. Redirects are now active."
+            : "Site access granted.";
+      }
       const first = document.querySelector(".service input[type=checkbox]:not(:disabled)");
       if (first) first.focus();
     } else {
@@ -286,6 +315,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (checkbox.checked) invalidCustoms.delete(key);
         decorate(key, svc);
         await persist();
+        uncheckInvalid();
         await refreshPermissionBanner();
         await refreshStatus();
       });
@@ -299,7 +329,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         scheduleSave();
       });
       input.addEventListener("blur", () => {
-        persist().then(refreshStatus);
+        persist().then(() => {
+          uncheckInvalid();
+          refreshStatus();
+        });
       });
     }
   }

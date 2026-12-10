@@ -22,6 +22,7 @@ function makeChrome(options = {}) {
     alarm: makeEvent(),
     added: makeEvent(),
     removed: makeEvent(),
+    storage: makeEvent(),
   };
   const rejectBatch = options.rejectBatch || (() => false);
   const denied = options.deniedServices || [];
@@ -50,6 +51,7 @@ function makeChrome(options = {}) {
         },
         set: async (values) => { Object.assign(state.local, values); },
       },
+      onChanged: events.storage,
     },
     declarativeNetRequest: {
       getDynamicRules: async () => [...state.rules],
@@ -168,6 +170,43 @@ describe("background service worker", () => {
         expect(redirect.regexSubstitution).not.toMatch(/\s/);
         expect(redirect.regexSubstitution).toMatch(/^https?:\/\/[a-z0-9.-]+/i);
       }
+    }
+  });
+
+  test("applies settings synced from another device", async () => {
+    const { chrome, state, events } = makeChrome();
+    loadBackground(chrome);
+    await settle();
+    expect(state.rules.some((rule) => rule.id === 4)).toBe(false);
+
+    // Host permissions are not synced, so this device must grant them before
+    // the newly enabled service can apply.
+    await chrome.permissions.request({ origins: LIB.SERVICES.twitter.origins });
+    state.sync.redirectServices = { ...(state.sync.redirectServices || {}), twitter: true };
+    await events.storage.listeners[0](
+      { redirectServices: { newValue: state.sync.redirectServices } },
+      "sync"
+    );
+    await settle();
+
+    expect(state.rules.some((rule) => rule.id === 4)).toBe(true);
+  });
+
+  test("rebuilds rules when instance data changes on the same day", async () => {
+    const { chrome, state, events } = makeChrome();
+    loadBackground(chrome);
+    await settle();
+    expect(state.rules.some((rule) => rule.id === 1)).toBe(true);
+
+    const youtube = LIB.DATA.services.youtube;
+    const original = youtube.instances;
+    youtube.instances = [];
+    try {
+      await events.alarm.listeners[0]({ name: "refreshRulesAlarm" });
+      await settle();
+      expect(state.rules.some((rule) => rule.id === 1)).toBe(false);
+    } finally {
+      youtube.instances = original;
     }
   });
 

@@ -9,7 +9,8 @@ analytics.
   syncs through your browser account if you have sync turned on.
 - **Install ID** (`storage.local`): a random value used only to rotate instance choice deterministically
   per install and day. It never leaves the browser.
-- **Last apply status** (`storage.local`): rule counts, warnings and timestamps shown in the popup.
+- **Last apply status** (`storage.local`): rule counts, warnings, timestamps, chosen instance hosts,
+  failed rule IDs and a settings fingerprint, used to recover after a restart and skip redundant work.
 
 Nothing is sent to the developer. There is no telemetry, account, advertising or third-party SDK.
 

@@ -204,7 +204,7 @@ a:focus-visible {
   outline-offset: 2px;
 }
 a:hover {
-  opacity: 70%;
+  text-decoration: underline;
 }
 /*----------------------------------------------------------------------------------------------------*/
 h1 {

@@ -171,9 +171,10 @@ function fingerprintFor(settings, permissions, installId, day) {
     day,
     // Dynamic rules survive extension updates, so a new build or refreshed
     // instance data must invalidate the cached fingerprint even when the rule
-    // count happens to be unchanged.
+    // count happens to be unchanged. Hash the payload: checkedAt is date-only,
+    // so two regenerations on the same day would otherwise look identical.
     version,
-    data: L.DATA.checkedAt || "",
+    data: L.hash(JSON.stringify(L.DATA.services || {})),
   }));
 }
 
@@ -366,6 +367,13 @@ if (api.permissions && api.permissions.onAdded) {
 }
 if (api.permissions && api.permissions.onRemoved) {
   api.permissions.onRemoved.addListener(() => runSafely("permission removed", applyRules("permissions-removed")));
+}
+if (api.storage && api.storage.onChanged) {
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync") return;
+    if (!changes || (!changes.redirectServices && !changes.customInstances)) return;
+    runSafely("synced settings", applyRules("storage-changed"));
+  });
 }
 
 runSafely("load rules", applyRules("load"));

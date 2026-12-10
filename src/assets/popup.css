@@ -202,7 +202,7 @@ body {
   font-size: 0.85rem;
   cursor: pointer;
 }
-.service label:has(input:disabled) {
+.service label.disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }

@@ -334,7 +334,8 @@ if (unreachable.length === results.length) {
   process.exit(1);
 }
 if (unreachable.length > results.length / 2) {
-  console.warn("! " + Math.round((unreachable.length / results.length) * 100) + "% of probes failed; the result may be incomplete.");
+  console.error("! " + Math.round((unreachable.length / results.length) * 100) + "% of probes failed; refusing to overwrite the instance data.");
+  process.exit(1);
 }
 
 const data = { schemaVersion: 2, checkedAt: new Date().toISOString().slice(0, 10), source: "https://github.com/libredirect/instances", feedCommit: FEED_COMMIT, services: {} };
@@ -401,7 +402,7 @@ const rows = report.map((r) => {
   const pct = r.total ? Math.round((r.verified / r.total) * 100) : 0;
   return "| " + r.name + " | " + r.frontend + " | " + r.verified + " / " + r.total + " (" + pct + "%) | " + r.challenge + " | " + r.instances.slice(0, 5).map((i) => tick + i.host + tick).join(", ") + " | " + (r.defaultEnabled ? "on" : "off") + " |";
 }).join("\n");
-const md = "# Instance health\n\nChecked **" + data.checkedAt + "**. Instances that answered with a real frontend page are kept; challenge pages (Anubis / Cloudflare) are kept as fallbacks only for services with no verified host, and ranked lower. Candidate hosts come from the previous list and the pinned LibRedirect feed (" + tick + data.feedCommit + tick + ").\n\n" +
+const md = "# Instance health\n\nChecked **" + data.checkedAt + "**. Instances that answered with a real frontend page are kept; challenge pages (Anubis / Cloudflare) are kept but only used as fallbacks when no verified host exists. Candidate hosts come from the previous list and the pinned LibRedirect feed (" + tick + data.feedCommit + tick + ").\n\n" +
   "| Service | Frontend | Working / tested | Challenge | Preferred instances | Default |\n|---|---|---|---|---|---|\n" + rows + "\n\n" +
   "Default instances are ranked by health, latency, Cloudflare presence and first-party analytics, then rotated daily among the top few. Regenerate with " + tick + "bun scripts/update-instances.mjs" + tick + ".\n";
 

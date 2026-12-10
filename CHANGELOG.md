@@ -20,7 +20,9 @@
 - The popup surfaces rejected rules and instance warnings instead of failing silently, reports partial
   failures accurately, and refreshes after custom edits and permission grants.
 - A rejected custom instance stays explained in the popup; the user is told whether re-enabling will
-  use automatic rotation, instead of a silent fallback to a public host.
+  use automatic rotation, instead of a silent fallback to a public host. An invalid custom also
+  unchecks its service, and the grant-access message only claims redirects are active after the rule
+  set actually applied.
 - Daily rotation uses a UTC-midnight alarm, so it no longer drifts with the browser session.
 - SoundCloud search paths now become Soundcloak's typed search instead of 404ing, and legacy
   `translate.google.com/translate` links land on the frontend root instead of a dead path.
@@ -30,12 +32,16 @@
 - Chrome/Edge require version 101 or newer, the oldest version that supports the rule conditions used.
 - An extension update or refreshed instance list now rebuilds the dynamic rules immediately instead
   of waiting for the next daily alarm; cached rules are no longer mistaken for current ones.
+- A same-day instance refresh and settings synced from another device now rebuild the dynamic rules
+  immediately; the fingerprint hashes the instance payload instead of the date alone.
 - The instance checker refuses numeric, loopback-like and private redirect targets, including
   hex/octal forms, and builds validate the background dependencies and strip stray temporary files.
 - Instance regeneration refuses to overwrite data when a service loses every verified instance or
   the previous file cannot be parsed, keeps rate-limited hosts as fallbacks, and ranks verified hosts
   ahead of challenges with a stable tie-break so `--check` does not flap.
 - The version gate only compares a tag on tag builds, so branch and pull-request runs pass it.
+- Firefox 140 (desktop) and 142 (Android) are now the minimum supported versions; older builds stop
+  receiving updates.
 - Popup and onboarding controls work with screen readers, keyboard-only use and forced-colors mode:
   a single status region replaces one alert per service, onboarding links show focus and open in a
   new tab, dark-mode links meet contrast, and checkboxes stay visible under forced colors.
