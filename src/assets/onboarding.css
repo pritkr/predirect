@@ -135,15 +135,21 @@ table {
   --text-color: #262626;
   --button-text-color: #ffffff;
   --background-color: #ffffff;
-  --primary-color: #4385be;
-  --red-color: #af3029;
-  --green-color: #3bb273;
+  --primary-color: #2f6da3;
+  --link-color: #2f6da3;
+  --red-color: #a12622;
+  --green-color: #176c42;
+  --green-text-color: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --text-color: #d1d1d1;
     --button-text-color: #fff;
     --background-color: #0e0e0f;
+    --link-color: #8fc1ea;
+    --green-color: #6ee7a8;
+    --green-text-color: #0e0e0f;
+    --red-color: #ff8a80;
   }
 }
 /*----------------------------------------------------------------------------------------------------*/
@@ -162,16 +168,13 @@ body {
   background: var(--background-color);
   line-height: var(--line-height);
   -webkit-tap-highlight-color: transparent;
-  overflow-x: hidden;
   scrollbar-width: thin;
   overflow-y: auto;
 }
 /*----------------------------------------------------------------------------------------------------*/
-input:focus,
-select:focus,
-textarea:focus,
-button:focus {
-  outline: none;
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 /*----------------------------------------------------------------------------------------------------*/
 .wrapper {
@@ -191,14 +194,17 @@ p + p {
 /*----------------------------------------------------------------------------------------------------*/
 a:link,
 a:visited {
-  outline: none;
   text-decoration: none;
-  color: var(--primary-color);
+  color: var(--link-color);
   -webkit-tap-highlight-color: transparent;
   position: relative;
 }
+a:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
 a:hover {
-  opacity: 50%;
+  opacity: 70%;
 }
 /*----------------------------------------------------------------------------------------------------*/
 h1 {
@@ -238,8 +244,24 @@ ul li {
   touch-action: manipulation;
 }
 .request:hover {
-  opacity: 75%;
+  filter: brightness(1.1);
+}
+.request:disabled {
+  cursor: default;
+  filter: none;
+  opacity: 1;
 }
 #summary {
   margin-top: calc(var(--font-size) * var(--line-height));
+}
+
+@media (forced-colors: active) {
+  .request { border: 1px solid ButtonText; }
+  :focus-visible { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

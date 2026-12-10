@@ -3,6 +3,25 @@ const L = globalThis.PredirectLib;
 const SERVICES = L.SERVICES;
 
 let saveTimer = null;
+let persistChain = Promise.resolve();
+let isFirefox = false;
+let activeHosts = {};
+// Service keys whose stored custom instance was invalid. The field is shown
+// empty, but the reason stays visible until the user edits or re-enables it.
+const invalidCustoms = new Set();
+
+function applyActiveHosts() {
+  for (const [key, svc] of Object.entries(SERVICES)) {
+    const active = activeHosts[key];
+    if (!active || !active.host) continue;
+    const input = el(svc.customKey);
+    if (input && !input.value.trim()) {
+      input.placeholder = "Auto: " + active.host + (active.port ? ":" + active.port : "") + (active.custom ? " (custom)" : "");
+    }
+    const stat = document.querySelector('[data-stat="' + key + '"]');
+    if (stat && active.custom) stat.title = "Custom instance: " + active.host;
+  }
+}
 
 function el(id) {
   return document.getElementById(id);
@@ -23,18 +42,78 @@ function collect() {
   return { redirectServices, customInstances };
 }
 
-async function persist() {
-  const payload = collect();
-  try {
-    await api.runtime.sendMessage({ type: "updateOptions", ...payload });
-  } catch (error) {
-    console.warn("Predirect: could not update rules", error);
+function persist() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
   }
+  const payload = collect();
+  persistChain = persistChain
+    .then(async () => {
+      const response = await api.runtime.sendMessage({ type: "updateOptions", ...payload });
+      if (response && response.ok === false) throw new Error(response.error || "Could not save settings");
+    })
+    .catch((error) => console.warn("Predirect: could not update rules", error));
+  return persistChain;
 }
 
 function scheduleSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(persist, 400);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    persist().then(refreshStatus);
+  }, 400);
+}
+
+async function refreshStatus() {
+  const node = el("applyStatus");
+  if (!node) return;
+  let status = null;
+  try {
+    const response = await api.runtime.sendMessage({ type: "getStatus" });
+    status = response && response.ok ? response.status : null;
+  } catch {
+    status = null;
+  }
+  const last = status && status.lastApply;
+  if (last && last.instances && typeof last.instances === "object") {
+    activeHosts = last.instances;
+    applyActiveHosts();
+  }
+  const problems = [];
+  if (last) {
+    const failed = Array.isArray(last.failed) ? last.failed : [];
+    if (last.ok === false) {
+      if (last.rules > 0) {
+        problems.push(
+          "Some redirects are active; " +
+            (failed.length ? failed.length + " rule(s) were rejected by the browser." : "the rule set is incomplete.")
+        );
+      } else {
+        problems.push(
+          (last.error || "Rules were not applied.") +
+            (failed.length ? " " + failed.length + " rule(s) were rejected by the browser." : "")
+        );
+      }
+    } else if (failed.length) {
+      problems.push(failed.length + " rule(s) were rejected by the browser.");
+    }
+    if (Array.isArray(last.warnings) && last.warnings.length) {
+      const shown = last.warnings.slice(0, 3).join("; ");
+      const more = last.warnings.length - 3;
+      problems.push(more > 0 ? shown + "; and " + more + " more." : shown);
+    }
+  }
+  node.hidden = problems.length === 0;
+  node.textContent = problems.join(" ");
+}
+
+function showBanner(text) {
+  const banner = el("banner");
+  const bannerText = el("bannerText");
+  if (!banner || !bannerText) return;
+  banner.hidden = false;
+  bannerText.textContent = text;
 }
 
 function decorate(key, svc) {
@@ -45,10 +124,22 @@ function decorate(key, svc) {
   const instances = Array.isArray(svc.instances) ? svc.instances : [];
   const working = instances.filter((i) => i.status === "verified").length;
   const challenged = instances.filter((i) => i.status === "challenge").length;
-  const hasCustom = Boolean(input && input.value.trim());
+  const parsed = input && input.value.trim() ? L.parseInstance(input.value) : null;
+  const customError = parsed && parsed.error ? parsed.error : "";
+  const customWarning = parsed && !parsed.error ? parsed.warning || "" : "";
+  const priorInvalid = invalidCustoms.has(key);
+  const hasError = Boolean(customError || priorInvalid);
+  const hasCustom = Boolean(parsed && !parsed.error);
+  const usable = hasCustom || (instances.length > 0 && !customError);
 
   if (stat) {
-    if (working > 0) {
+    if (customError) {
+      stat.textContent = "invalid custom";
+      stat.className = "stat bad";
+    } else if (hasCustom) {
+      stat.textContent = "custom";
+      stat.className = "stat good";
+    } else if (working > 0) {
       stat.textContent = working + "/" + instances.length + " verified";
       stat.className = "stat good";
     } else if (challenged > 0) {
@@ -57,111 +148,159 @@ function decorate(key, svc) {
     } else if (instances.length > 0) {
       stat.textContent = instances.length + " unverified";
       stat.className = "stat warn";
-    } else if (hasCustom) {
-      stat.textContent = "custom";
-      stat.className = "stat good";
     } else {
       stat.textContent = "no instances";
       stat.className = "stat bad";
     }
     stat.title = instances.slice(0, 6).map((i) => i.host + " (" + i.status + ")").join("\n") || "No working instance was found for this service.";
+    stat.id = key + "Stat";
   }
 
-  let error = "";
   if (input) {
-    const parsed = input.value.trim() ? L.parseInstance(input.value) : null;
-    error = (parsed && parsed.error) || "";
-    input.placeholder = hasCustom ? "Custom instance" : instances.length ? "Auto: " + instances[0].host : "No working instance";
-    input.classList.toggle("invalid", Boolean(error));
-    input.title = error || (hasCustom ? "Custom instance used instead of the automatic list." : "");
+    const active = activeHosts[key];
+    const autoLabel = active && active.host ? "Auto: " + active.host + (active.custom ? " (custom)" : "") : "Auto: rotated daily";
+    input.placeholder = hasCustom ? "Custom instance" : instances.length || active ? autoLabel : "No working instance";
+    input.classList.toggle("invalid", hasError);
+    input.title = (priorInvalid ? "Previous custom instance was invalid." : "") || customError || customWarning || (hasCustom ? "Custom instance used instead of the automatic list." : "");
+    input.setAttribute("aria-label", svc.name + " custom instance");
+    input.setAttribute("aria-describedby", key + "Stat " + svc.customKey + "Error");
+    input.setAttribute("aria-invalid", hasError ? "true" : "false");
   }
-  if (errorEl) errorEl.textContent = error;
+  if (errorEl) {
+    errorEl.id = svc.customKey + "Error";
+    errorEl.className = hasError ? "error" : "error warn";
+    errorEl.textContent =
+      customError ||
+      (priorInvalid
+        ? "Previous custom instance was invalid. Enter a new address, or leave empty and enable to use automatic rotation."
+        : "") ||
+      customWarning ||
+      (!usable ? "No working instance. Enter a custom one to enable this service." : "");
+  }
 
   if (checkbox) {
-    const usable = instances.length > 0 || hasCustom;
-    checkbox.disabled = !usable;
-    checkbox.parentElement.title = usable ? "" : "No working instance - enter a custom one first";
+    // An upgraded install may have a stored "on" value for a service whose
+    // instances disappeared. Never trap the user with a checked, disabled box.
+    checkbox.disabled = !usable && !checkbox.checked;
+    checkbox.setAttribute("aria-describedby", key + "Stat " + svc.customKey + "Error");
+    checkbox.parentElement.title = usable || checkbox.checked ? "" : "No working instance - enter a custom one first";
   }
 }
 
-let isAndroid = false;
-let isFirefox = false;
-
-async function requiredOrigins() {
+function requiredOrigins() {
   const keys = Object.keys(SERVICES).filter((key) => el(key) && el(key).checked);
   return L.requiredOrigins(keys);
 }
 
 async function refreshPermissionBanner() {
   const banner = el("banner");
-  const origins = await requiredOrigins();
-  let granted = true;
+  const origins = requiredOrigins();
+  let granted = false;
   try {
     granted = !origins.length || (await api.permissions.contains({ origins }));
-  } catch {
-    granted = true;
+  } catch (error) {
+    console.warn("Predirect: could not check site access", error);
+    granted = false;
   }
-  banner.hidden = granted || isAndroid;
-  if (!granted && !isAndroid) {
-    el("grant").hidden = isFirefox;
+  banner.hidden = granted;
+  if (!granted) {
+    el("grant").hidden = false;
     el("bannerText").textContent = isFirefox
-      ? "Site access is off. Re-enable it in the add-on's Permissions settings."
+      ? "Site access is off. Grant it here or review it in the add-on's Permissions settings."
       : "Site access is needed for the redirects you enabled.";
   }
 }
 
 async function requestMissing() {
-  if (isAndroid || isFirefox) return true;
-  const origins = await requiredOrigins();
+  const origins = requiredOrigins();
   if (!origins.length) return true;
-  const granted = await api.permissions.request({ origins });
-  if (granted) {
-    await refreshPermissionBanner();
-    api.runtime.sendMessage({ type: "refreshRules" }).catch(() => {});
-  } else {
-    el("banner").hidden = false;
-    el("bannerText").textContent = "Site access was declined. Redirects stay off until it is granted.";
+  try {
+    const granted = await api.permissions.request({ origins });
+    if (granted) {
+      await refreshPermissionBanner();
+      try {
+        await api.runtime.sendMessage({ type: "refreshRules" });
+      } catch (error) {
+        console.warn("Predirect: could not refresh rules", error);
+      }
+      await refreshStatus();
+      const live = el("liveStatus");
+      if (live) live.textContent = "Site access granted. Redirects are now active.";
+      const first = document.querySelector(".service input[type=checkbox]:not(:disabled)");
+      if (first) first.focus();
+    } else {
+      showBanner("Site access was declined. Redirects stay off until it is granted.");
+    }
+    return granted;
+  } catch (error) {
+    showBanner("Could not request site access: " + String(error && error.message ? error.message : error));
+    return false;
   }
-  return granted;
 }
 
+window.addEventListener("pagehide", () => {
+  if (saveTimer) persist();
+});
+
 document.addEventListener("DOMContentLoaded", async () => {
-  const platform = await api.runtime.getPlatformInfo().catch(() => ({ os: "unknown" }));
-  isAndroid = platform.os === "android";
   isFirefox = typeof api.runtime.getBrowserInfo === "function";
-  const data = await api.storage.sync.get(["redirectServices", "customInstances"]).catch(() => ({}));
+  let data;
+  try {
+    data = await api.storage.sync.get(["redirectServices", "customInstances"]);
+  } catch (error) {
+    // Loading defaults here and saving all 28 keys later would silently replace
+    // the user's real settings, so refuse to render controls at all.
+    showBanner("Could not load your settings. Close and reopen the popup before changing anything.");
+    el("grant").hidden = true;
+    return;
+  }
   const settings = L.mergeSettings(data);
 
   for (const [key, svc] of Object.entries(SERVICES)) {
     const checkbox = el(key);
     const input = el(svc.customKey);
     if (checkbox) checkbox.checked = Boolean(settings.redirectServices[key]);
-    if (input) input.value = settings.customInstances[svc.customKey] || "";
+    if (input) {
+      const storedCustom = settings.customInstances[svc.customKey] || "";
+      if (storedCustom === L.INVALID_CUSTOM) invalidCustoms.add(key);
+      input.value = storedCustom === L.INVALID_CUSTOM ? "" : storedCustom;
+    }
     decorate(key, svc);
 
     if (checkbox) {
       checkbox.addEventListener("change", async () => {
-        if (checkbox.checked && !isAndroid && !isFirefox) {
-          const granted = await api.permissions.request({ origins: svc.origins });
-          if (!granted) {
+        if (checkbox.checked) {
+          try {
+            const granted = await api.permissions.request({ origins: svc.origins });
+            if (!granted) {
+              checkbox.checked = false;
+              showBanner("Site access for " + svc.name + " was declined.");
+              return;
+            }
+          } catch (error) {
             checkbox.checked = false;
-            el("banner").hidden = false;
-            el("bannerText").textContent = "Site access for " + svc.name + " was declined.";
+            showBanner("Could not request site access for " + svc.name + ": " + String(error && error.message ? error.message : error));
             return;
           }
         }
+        if (checkbox.checked) invalidCustoms.delete(key);
         decorate(key, svc);
         await persist();
         await refreshPermissionBanner();
+        await refreshStatus();
       });
     }
 
     if (input) {
       input.addEventListener("input", () => {
+        invalidCustoms.delete(key);
+        if (!input.value.trim()) delete activeHosts[key];
         decorate(key, svc);
         scheduleSave();
       });
-      input.addEventListener("blur", persist);
+      input.addEventListener("blur", () => {
+        persist().then(refreshStatus);
+      });
     }
   }
 
@@ -175,4 +314,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   await refreshPermissionBanner();
+  await refreshStatus();
 });

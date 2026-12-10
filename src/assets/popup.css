@@ -3,87 +3,17 @@
    License: none (public domain)
 */
 
-html,
-body,
-div,
-span,
-applet,
-object,
-iframe,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-pre,
-a,
-abbr,
-acronym,
-address,
-big,
-cite,
-code,
-del,
-dfn,
-em,
-img,
-ins,
-kbd,
-q,
-s,
-samp,
-small,
-strike,
-strong,
-sub,
-sup,
-tt,
-var,
-b,
-u,
-i,
-center,
-dl,
-dt,
-dd,
-ol,
-ul,
-li,
-fieldset,
-form,
-label,
-legend,
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td,
-article,
-aside,
-canvas,
-details,
-embed,
-figure,
-figcaption,
-footer,
-header,
-hgroup,
-menu,
-nav,
-output,
-ruby,
-section,
-summary,
-time,
-mark,
-audio,
-video {
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center, dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend, table, caption,
+tbody, tfoot, thead, tr, th, td, article, aside,
+canvas, details, embed, figure, figcaption, footer,
+header, hgroup, menu, nav, output, ruby, section,
+summary, time, mark, audio, video {
   margin: 0;
   padding: 0;
   border: 0;
@@ -91,67 +21,47 @@ video {
   font: inherit;
   vertical-align: baseline;
 }
-/* HTML5 display-role reset for older browsers */
-article,
-aside,
-details,
-figcaption,
-figure,
-footer,
-header,
-hgroup,
-menu,
-nav,
-section {
-  display: block;
-}
-body {
-  line-height: 1;
-}
-ol,
-ul {
-  list-style: none;
-}
-blockquote,
-q {
-  quotes: none;
-}
-blockquote:before,
-blockquote:after,
-q:before,
-q:after {
-  content: "";
-  content: none;
-}
-table {
-  border-collapse: collapse;
-  border-spacing: 0;
-}
-/*----------------------------------------------------------------------------------------------------*/
+article, aside, details, figcaption, figure, footer,
+header, hgroup, menu, nav, section { display: block; }
+body { line-height: 1; }
+ol, ul { list-style: none; }
+blockquote, q { quotes: none; }
+blockquote:before, blockquote:after,
+q:before, q:after { content: ""; content: none; }
+table { border-collapse: collapse; border-spacing: 0; }
+
 :root {
   --font-size: 1rem;
   --line-height: 1.35;
   --text-color: #262626;
   --background-color: #ffffff;
-  --primary-color: #4385be;
+  --primary-color: #2f6da3;
+  --accent-text-color: #2f6da3;
   --button-text-color: #ffffff;
-  --green-color: #3bb273;
-  --red-color: #af3029;
-  --input-border-color: #eee;
-  --input-placeholder-color: #aaa;
+  --green-color: #176c42;
+  --warn-color: #8a5a00;
+  --red-color: #a12622;
+  --input-border-color: #767676;
+  --input-text-color: #2f6da3;
+  --input-placeholder-color: #6b6b6b;
+  --toggle-off-color: #8a8a8a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --text-color: #d1d1d1;
+    --text-color: #e4e4e4;
     --background-color: #0e0e0f;
-    --input-border-color: #222;
-    --input-placeholder-color: #444;
+    --input-border-color: #7a7a7a;
+    --accent-text-color: #8fc1ea;
+    --input-text-color: #8fc1ea;
+    --input-placeholder-color: #a0a0a0;
+    --green-color: #6ee7a8;
+    --warn-color: #f0c36d;
+    --red-color: #ff8a80;
+    --toggle-off-color: #6e6e6e;
   }
 }
-/*----------------------------------------------------------------------------------------------------*/
-html {
-  -webkit-tap-highlight-color: transparent;
-}
+
+html { -webkit-tap-highlight-color: transparent; }
 body {
   font-weight: 400;
   text-rendering: optimizeLegibility;
@@ -163,29 +73,23 @@ body {
   background: var(--background-color);
   line-height: var(--line-height);
   -webkit-tap-highlight-color: transparent;
-  width: 100%;
-  overflow-x: hidden;
+  width: min(380px, 100vw);
+  max-width: 100%;
+  box-sizing: border-box;
   scrollbar-width: thin;
   overflow-y: auto;
 }
 
-input:focus,
-select:focus,
-textarea:focus,
-button:focus {
-  outline: none;
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
-/*----------------------------------------------------------------------------------------------------*/
-body {
-  margin: 0.5rem;
-}
-/*----------------------------------------------------------------------------------------------------*/
+
 h2 {
-  font-size: 150%;
+  font-size: 1.15rem;
   font-weight: 900;
-  margin-bottom: calc(var(--font-size) * var(--line-height) * 1);
+  margin: 0 0 0.35rem;
 }
-/*----------------------------------------------------------------------------------------------------*/
 label {
   line-height: var(--line-height);
   display: flex;
@@ -193,46 +97,39 @@ label {
   margin-bottom: calc(var(--font-size) * 0.5);
 }
 input[type="checkbox"] {
-  margin-right: calc(var(--font-size) * 0.5);
+  flex: none;
+  margin-right: 0.45rem;
   vertical-align: baseline;
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  width: 3em;
-  height: 1.5em;
-  background: #ddd;
-  border-radius: 3em;
+  width: 44px;
+  height: 24px;
+  background: var(--toggle-off-color);
+  border-radius: 24px;
   position: relative;
   cursor: pointer;
-  outline: none;
-  -webkit-transition: all 0.2s ease-in-out;
-  transition: all 0.2s ease-in-out;
+  -webkit-transition: background-color 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out;
 }
-
-input[type="checkbox"]:checked {
-  background: var(--primary-color);
-}
-
+input[type="checkbox"]:checked { background: var(--primary-color); }
 input[type="checkbox"]:after {
   position: absolute;
   content: "";
-  width: 1.5em;
-  height: 1.5em;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #fff;
   -webkit-box-shadow: 0 0 0.25em rgba(0, 0, 0, 0.3);
   box-shadow: 0 0 0.25em rgba(0, 0, 0, 0.3);
-  -webkit-transform: scale(0.7);
-  transform: scale(0.7);
+  -webkit-transform: scale(0.72);
+  transform: scale(0.72);
   left: 0;
-  -webkit-transition: all 0.2s ease-in-out;
-  transition: all 0.2s ease-in-out;
+  -webkit-transition: left 0.2s ease-in-out;
+  transition: left 0.2s ease-in-out;
 }
+input[type="checkbox"]:checked:after { left: calc(100% - 24px); }
 
-input[type="checkbox"]:checked:after {
-  left: calc(100% - 1.5em);
-}
-/*----------------------------------------------------------------------------------------------------*/
 input[type="text"] {
   margin-left: calc(var(--font-size) * 0.5);
   margin-bottom: calc(var(--font-size) * 0.5);
@@ -240,22 +137,26 @@ input[type="text"] {
   font-size: 100%;
   border: 1px solid var(--input-border-color);
   border-radius: 4px;
-  padding: 1px 3px;
-  color: var(--primary-color);
+  padding: 0.2rem 0.35rem;
+  color: var(--input-text-color);
   background-color: var(--background-color);
 }
-input[type="text"]::placeholder {
-  color: var(--input-placeholder-color);
-}
+input[type="text"]::placeholder { color: var(--input-placeholder-color); }
 
-/*----------------------------------------------------------------------------------------------------*/
-/* Popup layout (1.3) */
 body {
-  width: 380px;
-  max-height: 580px;
-  margin: 0;
+  margin: 0 auto;
   padding: 0.6rem 0.7rem 0.8rem;
-  overflow-y: auto;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 .top {
   position: sticky;
@@ -264,105 +165,97 @@ body {
   background: var(--background-color);
   padding: 0.6rem 0 0.35rem;
 }
-h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.15rem;
-}
 .banner {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   justify-content: space-between;
-  font-size: 0.72rem;
-  line-height: 1.3;
-  padding: 0.4rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  padding: 0.45rem 0.55rem;
   margin-bottom: 0.35rem;
   border: 1px solid var(--primary-color);
   border-radius: 6px;
 }
-.banner[hidden] {
-  display: none;
-}
+.banner[hidden] { display: none; }
 .button {
   flex: none;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--button-text-color);
   background: var(--primary-color);
   border: 0;
   border-radius: 4px;
-  padding: 0.25rem 0.5rem;
+  padding: 0.35rem 0.6rem;
   cursor: pointer;
 }
-.button:hover {
-  opacity: 0.8;
-}
+.button:hover { filter: brightness(1.1); }
 .service {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0.1rem 0.5rem;
-  padding: 0.32rem 0;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+  padding: 0.36rem 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.24);
 }
 .service label {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   cursor: pointer;
 }
 .service label:has(input:disabled) {
-  opacity: 0.45;
+  opacity: 0.55;
   cursor: not-allowed;
-}
-.service input[type="checkbox"] {
-  width: 2.2em;
-  height: 1.1em;
-  margin-right: 0.45rem;
-}
-.service input[type="checkbox"]:after {
-  width: 1.1em;
-  height: 1.1em;
-}
-.service input[type="checkbox"]:checked:after {
-  left: calc(100% - 1.1em);
 }
 .service input[type="text"] {
   grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
   margin: 0.15rem 0 0.1rem;
-  padding: 0.2rem 0.35rem;
-  font-size: 0.7rem;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.75rem;
 }
 .stat {
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   white-space: nowrap;
-  opacity: 0.75;
+  color: var(--text-color);
 }
-.stat.good {
-  color: var(--green-color);
-}
-.stat.warn {
-  color: #c08a00;
-}
-.stat.bad {
-  color: var(--red-color);
-}
-input.invalid {
-  border-color: var(--red-color) !important;
-}
+.stat.good { color: var(--green-color); }
+.stat.warn { color: var(--warn-color); }
+.stat.bad { color: var(--red-color); }
+input.invalid { border-color: var(--red-color) !important; }
 .meta {
   display: block;
   margin-top: 0.55rem;
-  font-size: 0.62rem;
-  opacity: 0.6;
+  font-size: 0.68rem;
+  color: var(--text-color);
 }
-
 .error {
   grid-column: 1 / -1;
-  font-size: 0.62rem;
-  line-height: 1.3;
+  font-size: 0.68rem;
+  line-height: 1.35;
   color: var(--red-color);
 }
-.error:empty {
-  display: none;
+.error.warn { color: var(--warn-color); }
+.error:empty { display: none; }
+
+@media (forced-colors: active) {
+  /* Let the browser draw a native checkbox: the custom track and knob are
+     both forced to system colors, so checked and unchecked would look alike. */
+  input[type="checkbox"] {
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    appearance: auto;
+    background: none;
+    border: 1px solid ButtonText;
+    border-radius: 2px;
+  }
+  input[type="checkbox"]::after { display: none; }
+  .button { border: 1px solid ButtonText; }
+  :focus-visible { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

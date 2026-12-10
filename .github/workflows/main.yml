@@ -14,12 +14,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/check-version.mjs
       - run: bun test
       - run: bun run build
+      - name: Lint the Firefox package
+        run: bunx --bun web-ext@10.9.0 lint --source-dir dist/firefox
+      - name: Verify reproducible archives
+        run: |
+          sha256sum dist/predirect-* > /tmp/build-one
+          bun run build
+          sha256sum dist/predirect-* > /tmp/build-two
+          diff -u /tmp/build-one /tmp/build-two
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -28,16 +38,20 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/check-version.mjs "$GITHUB_REF_NAME"
       - run: bun run build
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: |
             dist/predirect-chrome-*.zip
             dist/predirect-firefox-*.xpi
             dist/SHA256SUMS
-          generate_release_notes: true
+            dist/RELEASE_NOTES.md
+          body_path: dist/RELEASE_NOTES.md
+          generate_release_notes: false

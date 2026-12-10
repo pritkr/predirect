@@ -13,7 +13,7 @@
 Works in [Firefox for Android](https://addons.mozilla.org/en-US/android/addon/predirector/).
 </div>
 
-Predirect sends the sites you open to a privacy-friendly frontend instead. It uses Manifest V3
+Predirect sends the sites you open to a third-party, privacy-friendly frontend instead. It uses Manifest V3
 declarative rules, so it does not read pages, inject scripts or phone home. Only the sites you
 enable are requested as optional permissions.
 
@@ -22,20 +22,20 @@ enable are requested as optional permissions.
 | From | To | Default |
 | --- | --- | --- |
 | [YouTube](https://youtube.com) links, embeds, Shorts, `youtu.be` | [Invidious](https://github.com/iv-org/invidious), [Piped](https://github.com/TeamPiped/Piped), [CloudTube](https://sr.ht/~cadence/tube/) | on |
-| [X / Twitter](https://x.com) | [Nitter](https://github.com/zedeus/nitter) | on |
-| [Reddit](https://reddit.com) | [Redlib](https://github.com/redlib-org/redlib) | on |
-| [Medium](https://medium.com) | [Scribe](https://sr.ht/~edwardloveall/Scribe/), [LibMedium](https://github.com/realaravinth/libmedium) | on |
+| [X / Twitter](https://x.com) | [Nitter](https://github.com/zedeus/nitter) | off |
+| [Reddit](https://reddit.com) | [Redlib](https://github.com/redlib-org/redlib) | off |
+| [Medium](https://medium.com) | [Scribe](https://sr.ht/~edwardloveall/Scribe/), [LibMedium](https://github.com/realaravinth/libmedium) | off |
 | [TikTok](https://tiktok.com) | [ProxiTok](https://github.com/pablouser1/ProxiTok) | off |
-| [Fandom](https://fandom.com) | [BreezeWiki](https://gitdab.com/cadence/breezewiki) | on |
-| [IMDb](https://imdb.com) | [LibremDB](https://github.com/zyachel/libremdb) | on |
+| [Fandom](https://fandom.com) | [BreezeWiki](https://gitdab.com/cadence/breezewiki) | off |
+| [IMDb](https://imdb.com) | [LibremDB](https://github.com/zyachel/libremdb) | off |
 | [Genius](https://genius.com) | [Dumb](https://github.com/rramiachraf/dumb) | on |
 | [YouTube Music](https://music.youtube.com) | [Hyperpipe](https://codeberg.org/Hyperpipe/Hyperpipe) | on |
 | [Goodreads](https://goodreads.com) | [BiblioReads](https://github.com/nesaku/BiblioReads) | on |
-| [Imgur](https://imgur.com) | [Rimgo](https://codeberg.org/rimgo/rimgo) | on |
+| [Imgur](https://imgur.com) | [Rimgo](https://codeberg.org/rimgo/rimgo) | off |
 | [Ultimate Guitar](https://ultimate-guitar.com) | [Freetar](https://github.com/kmille/freetar) | on |
 | [Twitch](https://twitch.tv) | [SafeTwitch](https://codeberg.org/SafeTwitch/safetwitch) | on |
 | [Bandcamp](https://bandcamp.com) | [Tent](https://forgejo.sny.sh/sun/Tent) | on |
-| [Tumblr](https://tumblr.com) | [Priviblur](https://github.com/syeopite/priviblur) | on |
+| [Tumblr](https://tumblr.com) | [Priviblur](https://github.com/syeopite/priviblur) | off |
 | [SoundCloud](https://soundcloud.com) | [Soundcloak](https://codeberg.org/soundcloak/soundcloak) | on |
 | [Translate](https://translate.google.com) | [Mozhi](https://codeberg.org/aryak/mozhi), [SimplyTranslate](https://simple-web.org/projects/simplytranslate.html), [Lingva](https://github.com/TheDavidDelta/lingva-translate) | on |
 | Search on Google | [SearXNG](https://github.com/searxng/searxng) | off |
@@ -50,8 +50,10 @@ enable are requested as optional permissions.
 | [Reuters](https://reuters.com) | [Neuters](https://github.com/HookedBehemoth/neuters) | off |
 | [Stack Overflow / Stack Exchange](https://stackexchange.com) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow) | off |
 
-Anything can be pointed at a custom instance from the popup. A custom origin always wins over the
-automatic list.
+`Default` means the shipped data has at least one verified instance. Services that only have
+instances behind a bot check start **off** and use those hosts only as a fallback when you turn the
+service on. Anything can be pointed at a custom instance from the popup; a custom origin always wins
+over the automatic list.
 
 ## Instances
 
@@ -71,20 +73,26 @@ bun run update-instances
 bun test && bun run build
 ```
 
+The generator refuses to overwrite good data when the pinned feed, network or probes fail. If a
+host genuinely died and you accept the drop, rerun with `bun scripts/update-instances.mjs
+--allow-drop`. `bun run check-instances` probes, writes nothing, and exits nonzero when the
+committed list would change.
+
 ## Development
 
 Requires [Bun](https://bun.sh) and `zip`.
 
 ```sh
-bun install          # no runtime dependencies; keeps the lockfile in sync
-bun test             # rule engine, instance data and manifest checks
-bun run build        # dist/predirect-chrome-<version>.zip, dist/predirect-firefox-<version>.xpi
+bun install          # no runtime dependencies
+bun test             # rule engine, background lifecycle, instance data and manifest checks
+bun run build        # dist/predirect-chrome-<version>.zip, dist/predirect-firefox-<version>-unsigned.xpi
 ```
 
 Load `dist/chrome` as an unpacked extension, or load `dist/firefox` from `about:debugging` for
-development. Chrome grants the optional host permissions from the onboarding page; Firefox asks at
-install time and the onboarding page just explains what is happening. Release builds are unsigned,
-so for everyday Firefox use install the store build (and upload the built xpi to AMO for signing).
+development. Both browsers declare host access as optional: Chrome and Firefox ask when you enable a
+service or press **Grant access**, and the popup can recover access later. Release XPI files are
+unsigned, so for everyday Firefox use install the AMO build (or upload the built XPI to AMO for
+signing).
 
 ## Privacy
 
@@ -92,6 +100,8 @@ so for everyday Firefox use install the store build (and upload the built xpi to
 - Settings live in `storage.sync`; the install ID used for daily instance rotation is local only.
 - Host permissions are optional and limited to the sites you switch on.
 - All redirects are declarative and evaluated by the browser.
+
+See [PRIVACY.md](PRIVACY.md) for the full data and permission statement used for store review.
 
 ## Attribution
 

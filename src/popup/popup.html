@@ -11,10 +11,13 @@
     <header class="top">
       <h2>Predirect</h2>
       <div id="banner" class="banner" hidden>
-        <span id="bannerText"></span>
+        <span id="bannerText" aria-live="polite"></span>
         <button id="grant" class="button">Grant access</button>
       </div>
     </header>
+
+    <p id="applyStatus" class="error" role="status" aria-live="polite" hidden></p>
+    <p id="liveStatus" class="visually-hidden" role="status" aria-live="polite"></p>
 
       <div class="service" data-service="youtube">
         <label for="youtube"><input type="checkbox" id="youtube" />YouTube</label>

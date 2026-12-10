@@ -14,6 +14,30 @@
   instead of silently producing broken rules.
 - Settings saved by an older version no longer resurrect removed services, and new services get
   their defaults.
+- Rule application is serialized, permission-aware and recovered on startup, alarm, install and
+  permission changes. Rejected rules are isolated instead of taking down every redirect.
+- An invalid custom instance fails closed rather than leaking traffic to an unrelated public host.
+- The popup surfaces rejected rules and instance warnings instead of failing silently, reports partial
+  failures accurately, and refreshes after custom edits and permission grants.
+- A rejected custom instance stays explained in the popup; the user is told whether re-enabling will
+  use automatic rotation, instead of a silent fallback to a public host.
+- Daily rotation uses a UTC-midnight alarm, so it no longer drifts with the browser session.
+- SoundCloud search paths now become Soundcloak's typed search instead of 404ing, and legacy
+  `translate.google.com/translate` links land on the frontend root instead of a dead path.
+- Ultimate Guitar artist pages are left on Ultimate Guitar because Freetar has none, and
+  `clips.twitch.tv` links get SafeTwitch's `/clip/` prefix.
+- Chrome/Edge require version 101 or newer, the oldest version that supports the rule conditions used.
+- An extension update or refreshed instance list now rebuilds the dynamic rules immediately instead
+  of waiting for the next daily alarm; cached rules are no longer mistaken for current ones.
+- The instance checker refuses numeric, loopback-like and private redirect targets, and builds
+  validate the background dependencies and strip stray temporary files.
+- The version gate only compares a tag on tag builds, so branch and pull-request runs pass it.
+- Popup and onboarding controls work with screen readers, keyboard-only use and forced-colors mode:
+  a single status region replaces one alert per service, onboarding links show focus and open in a
+  new tab, dark-mode links meet contrast, and checkboxes stay visible under forced colors.
+- A failed settings read stops the popup and onboarding from overwriting real settings with defaults,
+  a pending custom-instance edit is saved when the popup closes, and onboarding only claims redirects
+  are live after the rule set actually applied.
 
 ### Added
 
@@ -23,19 +47,25 @@
   every three minutes.
 - Instance checker and report: `scripts/update-instances.mjs` and [INSTANCES.md](INSTANCES.md).
 - Test suite covering rule generation, daily selection, settings migration, manifests and page ids.
-- Reproducible `dist/` builds for Chrome/Edge and Firefox, and a CI workflow that publishes release
-  assets on `v*` tags.
+- Reproducible `dist/` builds for Chrome/Edge and Firefox, a version-consistency gate and a CI
+  workflow that publishes release assets on `v*` tags.
+- Firefox host access is now optional (`optional_host_permissions`) and recoverable at runtime.
+- The instance generator refuses to overwrite good data when the feed, network or probes fail, and
+  writes files atomically.
 
 ### Instance defaults
 
-The lists were rebuilt from live checks. Defaults now follow the data: a service is on only if at
-least one instance answered. TikTok, Quora, Pixiv, Urban Dictionary, Instagram, WolframAlpha,
-Instructables, Know Your Meme, Snopes and Reuters are off because no instance responded. Twitch was
-enabled (three verified SafeTwitch instances), and Ultimate Guitar was kept on with three Freetar
-instances.
+The lists were rebuilt from live checks on 2026-12-10: 28 services, 102 hosts kept, 40 verified.
+Defaults now follow verified data only. A service starts on only when at least one instance served a
+real frontend page.
 
-Twitter, IMDb, Imgur, Tumblr and Reddit currently depend on instances behind Anubis/Cloudflare bot
-checks; they stay on, but are ranked below verified hosts.
+- Verified and on: YouTube, Genius, YouTube Music, Goodreads, Ultimate Guitar, Twitch, Bandcamp,
+  SoundCloud, Translate.
+- Challenge-only and off: Twitter, Medium, IMDb, Imgur, Tumblr, Reddit, Fandom, Quora, Pixiv. When
+  enabled manually they use those bot-check hosts as a fallback.
+- Off with no working instance: TikTok, Urban Dictionary, Instagram, WolframAlpha, Instructables,
+  Know Your Meme, Snopes, Reuters.
+- Off by design even though hosts verified: Search and Stack Overflow are opt-in.
 
 ## 1.2 - 2024-01-21
 
